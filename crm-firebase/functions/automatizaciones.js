@@ -15,7 +15,7 @@ const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ
 const isoDay = ms => new Date(ms).toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
 const firstName = s => String(s || "").trim().split(/\s+/)[0] || "";
 function fill(text, c, empresa) {
-  return String(text || "").replace(/\{(\w+)\}/g, (m, k) => ({ nombre: firstName(c.name) || c.company || "", empresa: empresa || "Casa Dorada",
+  return String(text || "").replace(/\{(\w+)\}/g, (m, k) => ({ nombre: firstName(c.name) || c.company || "", empresa: empresa || "Días con Dios",
     asesor: firstName(c.owner), producto: (c.chosenProduct && c.chosenProduct.name) || "", busca: c.looking || "" }[k] ?? m));
 }
 const chOf = c => c.lastChannel || (c.phone ? "whatsapp" : "web");
@@ -84,7 +84,7 @@ module.exports = function automatizaciones({ db, admin, send, waQrOn = async () 
     await db.doc("automations/" + rule.id).set({ runs: admin.firestore.FieldValue.increment(1), lastRunAt: Date.now() }, { merge: true });
     return done;
   }
-  const empresaOf = async () => ((await db.doc("settings/asesora").get()).data() || {}).empresa || "Casa Dorada";
+  const empresaOf = async () => ((await db.doc("settings/asesora").get()).data() || {}).empresa || "Días con Dios";
 
   // ---------- Disparadores ----------
   async function onNewContact(cid, contact) {

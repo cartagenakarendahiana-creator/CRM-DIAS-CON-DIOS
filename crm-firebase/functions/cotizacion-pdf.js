@@ -1,4 +1,4 @@
-// Cotización en PDF, sobria (negro y grises), con el logo de Casa Dorada sobre fondo blanco en el encabezado
+// Cotización en PDF, sobria (negro y grises), con el logo de la organización sobre fondo blanco en el encabezado
 // y como marca de agua gris muy suave en el fondo.
 // PDF escrito a mano (sin librerías): fuentes estándar Helvetica y Times con codificación WinAnsi (tildes y ñ),
 // tamaño carta, varias páginas si hace falta. pdf({ quote, contact, company }) → Buffer
@@ -83,7 +83,7 @@ function watermark(p) {
 }
 
 function pdf({ quote: q, contact: c = {}, company: co = {} }) {
-  const name = co.nombre || "Casa Dorada";
+  const name = co.nombre || "Días con Dios";
   const pages = [];
   let p, y;
   const footer = (pg) => {
@@ -209,7 +209,7 @@ function pdf({ quote: q, contact: c = {}, company: co = {} }) {
   });
   objs[catalog - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
   objs[pagesId - 1] = `<< /Type /Pages /Kids [${kids.map(k => k + " 0 R").join(" ")}] /Count ${kids.length} >>`;
-  const info = add(`<< /Title (${esc(enc("Cotización " + (q.number || "")))}) /Author (${esc(enc(name))}) /Producer (House Chat) >>`);
+  const info = add(`<< /Title (${esc(enc("Cotización " + (q.number || "")))}) /Author (${esc(enc(name))}) /Producer (Dias con Dios) >>`);
   const chunks = [Buffer.from("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n", "latin1")];
   let off = chunks[0].length;
   const xref = [];

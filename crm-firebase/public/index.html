@@ -3,22 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>House Chat</title>
-<link rel="icon" href="logo-hc.svg" type="image/svg+xml">
-<link rel="icon" href="icon-512.png?v=2" type="image/png" sizes="512x512">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<meta name="apple-mobile-web-app-title" content="House Chat">
+<title>Días con Dios</title>
+<link rel="icon" href="logo-dcd-512.png" type="image/png">
+<link rel="apple-touch-icon" href="logo-dcd-180.png">
+<meta name="apple-mobile-web-app-title" content="Días con Dios">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest-dcd.webmanifest">
 <meta name="theme-color" content="#fbfaf7">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script>
 // Modo Días con Dios desde el primer instante (antes de que cargue el CRM): título, ícono y colores
-(function () { var m = "dcd", c = ""; try { m = localStorage.getItem("crm-mode") || "dcd"; c = localStorage.getItem("crm-dcd-color") || ""; } catch (e) {}
-  if (m !== "dcd") return; var r = document.documentElement; r.dataset.mode = "dcd"; r.style.setProperty("--dcd", /^#[0-9a-f]{6}$/i.test(c) ? c : "#8a6a35");
+(function () { var c = ""; try { c = localStorage.getItem("crm-dcd-color") || ""; } catch (e) {}
+  var r = document.documentElement; r.dataset.mode = "dcd"; r.style.setProperty("--dcd", /^#[0-9a-f]{6}$/i.test(c) ? c : "#8a6a35");
   document.title = "Días con Dios"; document.querySelectorAll('link[rel~="icon"]').forEach(function (l) { l.href = "logo-dcd-512.png"; l.type = "image/png"; l.removeAttribute("sizes"); });
   document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (l) { l.href = "logo-dcd-180.png"; });
   var mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.href = "manifest-dcd.webmanifest";
@@ -27,7 +26,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 </head>
 <body>
-<div id="root"><div class="empty">Cargando…</div></div>
+<div id="root"><div class="boot" style="position:fixed;inset:0;display:grid;place-items:center;background:#121110"><div style="display:grid;gap:18px;justify-items:center"><img src="logo-dcd-texto.png" alt="Días con Dios" style="width:220px;max-width:60vw"><span class="boot-dots" aria-label="Cargando"><i></i><i></i><i></i></span></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="modal"></dialog>
 <dialog id="ask" style="width:min(460px,calc(100vw - 24px))">

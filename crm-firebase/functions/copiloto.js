@@ -6,6 +6,7 @@
 // También se analiza solo, cada 10 minutos, cada conversación con mensajes nuevos o sin analizar (barrido()).
 const Anthropic = require("@anthropic-ai/sdk");
 const PROMOS = require("./promos");
+const { DCD_DEFAULT } = require("./asesora");
 const { stripFormat } = require("./ficha");
 
 const MODEL = "claude-haiku-5-5";
@@ -68,12 +69,16 @@ module.exports = function copiloto({ db, apiKey, client: injected }) {
     const contact = { id: cid, ...c.data() }, cfg = cfgS.exists ? cfgS.data() : {};
     const pipe = ((pipeS.exists && pipeS.get("list")) || []).find(p => p.id === (contact.pipeline || "ventas"));
     const promos = PROMOS.activePromos(promoS.docs.map(d => ({ id: d.id, ...d.data() })));
-    const msgs = ms.docs.map(d => d.data()).reverse();
-    return { cref, contact, cfg, msgs, promos, stages: (pipe && pipe.stages) || STAGES, aiName: cfg.name || "Sofía",
-      products: require("./stock").applyStock(prodS.docs.map(d => ({ id: d.id, ...d.data() })), cfg) };
+    const since = contact.dcdSince || cfg.modeAt || 0; // lo anterior es de Casa Dorada: no se le pasa a la IA
+    const msgs = ms.docs.map(d => d.data()).reverse().filter(m => (m.ts || 0) >= since);
+    return { cref, contact, cfg, msgs, promos: promos.filter(x => x.dcd === true), stages: (pipe && pipe.stages) || STAGES, aiName: (cfg.dcd && cfg.dcd.name) || "Sofía",
+      products: require("./stock").applyStock(prodS.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.dcd === true), cfg) };
   }
-  const business = ctx => `Negocio: ${ctx.cfg.empresa || "Casa Dorada"} (textiles para el hogar y hoteles, Colombia). Moneda: pesos colombianos.
-${ctx.cfg.instructions ? "Políticas del negocio:\n" + String(ctx.cfg.instructions).slice(0, 2500) : ""}`;
+  // Solo las instrucciones de Días con Dios (las de settings/asesora.instructions eran de Casa Dorada)
+  const business = ctx => `Organización: Días con Dios (comunidad de lectura bíblica, Colombia). La guían Vale y Juli.
+Instrucciones de Días con Dios:
+${String((ctx.cfg.dcd && ctx.cfg.dcd.instructions) || DCD_DEFAULT).slice(0, 4000)}
+Nunca menciones Casa Dorada, sábanas, lencería, la línea Black ni ninguna otra tienda o marca.`;
 
   async function analizar(cid) {
     const ctx = await context(cid);
@@ -94,7 +99,7 @@ ${ctx.cfg.instructions ? "Políticas del negocio:\n" + String(ctx.cfg.instructio
       faltante: { type: "string", enum: ["ninguno", "variante_no_disponible", "no_manejamos"], description: "variante_no_disponible: pidió un producto que existe pero no en esa medida, color o talla (o estaba agotado); no_manejamos: pidió algo que la tienda no vende; ninguno: no pasó" },
       faltante_detalle: { type: "string", description: "Qué pidió exactamente que no había (ej. 'sábana king color verde'); vacío si faltante es ninguno" },
     }) };
-    const a = await ask(`Eres analista comercial experto de un CRM de ventas por WhatsApp. Analiza la conversación con objetividad, sin inventar datos. Escribe en español, breve y concreto.
+    const a = await ask(`Eres analista del equipo de Días con Dios, una comunidad de fe que acompaña a las personas por WhatsApp. Analiza la conversación con objetividad, sin inventar datos. Escribe en español, breve y concreto.
 ${business(ctx)}
 Hoy es ${new Date().toLocaleDateString("es-CO", { timeZone: "America/Bogota", weekday: "long", day: "numeric", month: "long", year: "numeric" })}.`,
       `Ficha del cliente:\n${contactLine(ctx.contact)}\n\nConversación:\n${transcript(ctx.msgs, ctx.aiName)}`, tool);
@@ -116,15 +121,11 @@ Hoy es ${new Date().toLocaleDateString("es-CO", { timeZone: "America/Bogota", we
     const tool = { name: "proponer_respuestas", description: "Propone respuestas para enviar al cliente.", input_schema: obj({
       sugerencias: { type: "array", minItems: 1, maxItems: 3, items: obj({ enfoque: { type: "string", description: "2 a 4 palabras: ej. 'Responder y cotizar'" }, texto: { type: "string" } }) } }) };
     const prods = relevantProducts(ctx.products, ctx.msgs, ctx.contact, ctx.promos);
-    const r = await ask(`Eres el copiloto de ventas de un asesor humano. Propón 3 respuestas distintas (por ejemplo: responder directo, avanzar al cierre, resolver la objeción) para el ÚLTIMO mensaje del cliente, listas para enviar por WhatsApp.
-Estilo: español colombiano, cálido y profesional, como una tienda elegante. Párrafos cortos, *negrita* solo para lo clave (nombre del producto y precio), máximo unos 70 palabras, una sola pregunta al final que lleve a la venta. Sin firmas ni saludos repetidos si ya se saludaron.
-Usa SOLO los precios, productos y promociones de la lista; si no hay dato, no inventes: ofrece averiguarlo. No prometas descuentos fuera de las promociones vigentes ni fechas de entrega.
+    const r = await ask(`Ayudas a Vale y Juli, de Días con Dios, a responder por WhatsApp. Propón 3 respuestas distintas (por ejemplo: responder directo, animar en la lectura, acompañar con un versículo) para el ÚLTIMO mensaje de la persona, listas para enviar.
+Estilo: español colombiano, cálido, cercano y con fe, como Vale y Juli. Párrafos cortos, *negrita* solo para lo clave, máximo unas 70 palabras, una pregunta corta al final si ayuda a seguir la conversación. Sin saludos repetidos si ya se saludaron. Si citas la Biblia, usa la Reina-Valera 1960 y solo versículos que conozcas con certeza.
+No vendas ni ofrezcas productos ni precios${prods ? ", salvo que la persona pregunte por uno de la tienda de Días con Dios de esta lista" : ""}. No inventes enlaces, fechas ni datos: si no sabes algo, ofrece confirmarlo.
 ${business(ctx)}
-
-Productos relacionados con la conversación:
-${prods || "(ninguno coincide; no des precios)"}
-
-${PROMOS.promosText(ctx.promos)}`,
+${prods ? "\nProductos de la tienda de Días con Dios relacionados:\n" + prods + "\n\n" + PROMOS.promosText(ctx.promos) : ""}`,
       `Ficha del cliente:\n${contactLine(ctx.contact)}\n\nConversación:\n${transcript(ctx.msgs, ctx.aiName)}${draft ? `\n\nEl asesor empezó a escribir esto (tenlo en cuenta): ${draft}` : ""}`, tool, 2000);
     return (r.sugerencias || []).slice(0, 3).map(s => ({ enfoque: String(s.enfoque || "").slice(0, 40), texto: String(s.texto || "").trim().slice(0, 1500) })).filter(s => s.texto);
   }
@@ -132,7 +133,7 @@ ${PROMOS.promosText(ctx.promos)}`,
   async function mejorar(text, tone) {
     const t = String(text || "").trim();
     if (!t) throw new Error("Escribe primero el mensaje que quieres mejorar.");
-    const r = await ask(`Reescribe el mensaje de un asesor de ventas para enviarlo por WhatsApp a un cliente. Hazlo ${TONES[tone] || TONES.elegante}.
+    const r = await ask(`Reescribe el mensaje de Vale y Juli, de Días con Dios (comunidad de lectura bíblica), para enviarlo por WhatsApp. Hazlo ${TONES[tone] || TONES.elegante}.
 Mantén exactamente los datos (precios, cantidades, nombres, fechas, códigos); no agregues información nueva. Español colombiano. Formato de WhatsApp: *negrita* solo para lo clave, párrafos cortos.`,
       t.slice(0, 3000), { name: "mensaje", description: "Devuelve el mensaje reescrito.", input_schema: obj({ texto: { type: "string" } }) }, 1200);
     return String(r.texto || "").trim();

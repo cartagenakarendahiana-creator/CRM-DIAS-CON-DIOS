@@ -234,9 +234,9 @@ module.exports = function canales({ db, admin, GRAPH, fetchFn = (...a) => fetch(
     if (req.method === "GET" && req.query.cfg) {
       // Modo Días con Dios: la burbuja toma el nombre, el saludo y el color de la comunidad, sin los mensajes automáticos de la tienda
       const ai = (await db.doc("settings/asesora").get()).data() || {};
-      if (ai.mode === "dcd") { const d = ai.dcd || {};
+      { const d = ai.dcd || {};
         return res.json({ on: !!pub.on, title: d.webTitle || "Días con Dios", greeting: d.webGreeting || "¡Hola! 🙌 Bienvenido a Días con Dios. ¿En qué te podemos acompañar?", color: d.color || DCD_COLOR, askName: pub.askName !== false, funnels: [] }); }
-      return res.json({ on: !!pub.on, title: pub.title || "Casa Dorada", greeting: pub.greeting || "¡Hola! ¿En qué te podemos ayudar?", color: pub.color || "#0f7a4c", askName: pub.askName !== false,
+      return res.json({ on: !!pub.on, title: pub.title || "Días con Dios", greeting: pub.greeting || "¡Hola! ¿En qué te podemos ayudar?", color: pub.color || "#0f7a4c", askName: pub.askName !== false,
         // Mensajes automáticos según la página que visita la persona: { id, match (parte de la dirección), delay (segundos), text }
         funnels: funnels.map(f => ({ id: String(f.id), match: String(f.match || ""), delay: Math.max(0, Math.min(600, Number(f.delay) || 0)), text: String(f.text).slice(0, 500) })) });
     }

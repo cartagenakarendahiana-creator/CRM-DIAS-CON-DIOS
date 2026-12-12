@@ -1,4 +1,4 @@
-// Funciones del CRM Casa Dorada:
+// Funciones del CRM de Días con Dios:
 // - whatsappWebhook: recibe los mensajes y estados de la API de WhatsApp (Meta)
 // - waStatus: revisa con Meta el estado del número, la cuenta y la suscripción (también cada hora)
 // - sendWhatsApp: envía texto (ventana de 24 h abierta) o plantillas aprobadas
@@ -16,7 +16,6 @@
 // - autoNuevoContacto, autoEtapa, autoMensaje, autoSinRespuesta, runCampaign: automatizaciones y campañas (ver automatizaciones.js)
 // - integrations, api, intCotizacion, intPedido: webhooks salientes y API con clave (ver integraciones.js)
 // - forms: formularios de captura públicos que crean contactos (ver formularios.js)
-// - shopifyWebhook, apps: Shopify (pedidos, clientes, carritos, productos) y Siigo (facturas) (ver apps.js)
 // WhatsApp por código QR: si no hay WA_PHONE_ID y el puente está conectado (settings/channels.waqr.on), los envíos
 // quedan en la colección waOutbox y el puente de la carpeta whatsapp-qr los manda desde el celular vinculado.
 const crypto = require("crypto");
@@ -73,6 +72,7 @@ function textOf(m) {
     case "sticker": return "[Sticker]";
     case "location": return "[Ubicación] " + (m.location.name || `${m.location.latitude},${m.location.longitude}`);
     case "contacts": return "[Contacto compartido]";
+    case "order": { const it = (m.order && m.order.product_items) || []; return "[Pedido del catálogo] " + it.reduce((n, x) => n + (Number(x.quantity) || 1), 0) + " producto(s)" + (m.order && m.order.text ? " · " + m.order.text : ""); }
     case "reaction": return "[Reacción] " + (m.reaction.emoji || "");
     default: return "[" + m.type + "]";
   }
@@ -155,7 +155,7 @@ async function saveInbound(m, profileName, line) {
     Object.assign(patch, ADS.contactPatch(ad, snap.exists && snap.get("ad")));
     t.set(cref, patch, { merge: true });
     const md = waMedia(m);
-    t.set(mref, { dir: "in", text, type: m.type, ts, waId: m.id, channel: "whatsapp", ...(line ? { line: String(line) } : {}), ...(md ? { media: md } : {}), ...(ad ? { referral: ad } : {}) });
+    t.set(mref, { dir: "in", text, type: m.type, ts, waId: m.id, channel: "whatsapp", ...(line ? { line: String(line) } : {}), ...(md ? { media: md } : {}), ...(ad ? { referral: ad } : {}), ...(m.type === "order" && m.order ? { order: m.order } : {}) });
   });
 }
 
@@ -323,7 +323,7 @@ exports.asesoraVirtual = onDocumentCreated({ document: "contacts/{cid}/messages/
 // Cotización en PDF: se genera al vuelo desde la base de datos y se comparte con un enlace secreto por cotización
 // (WhatsApp, Telegram y Messenger descargan el archivo desde ese enlace). Datos de la empresa en settings/cotizacion.
 const QPDF = require("./cotizacion-pdf");
-const PUBLIC_URL = "https://housechat.web.app";
+const PUBLIC_URL = "https://diascondios.web.app";
 async function quoteLink(qid) {
   const ref = db.doc("quotes/" + qid), q = await ref.get();
   if (!q.exists) throw new Error("La cotización no existe.");
@@ -535,12 +535,7 @@ exports.copiloto = onCall({ region: REGION, invoker: "public", secrets: [ANTHROP
   throw new HttpsError("invalid-argument", "Acción desconocida.");
 });
 // Cada 10 minutos analiza las conversaciones con mensajes nuevos o sin analizar (probabilidad, siguiente paso, riesgo…)
-exports.analizarConversaciones = onSchedule({ schedule: "every 10 minutes", timeZone: "America/Bogota", region: REGION, secrets: [ANTHROPIC_API_KEY],
-  timeoutSeconds: 540, memory: "512MiB" }, async () => {
-  const cfg = await db.doc("settings/asesora").get();
-  if (!ANTHROPIC_API_KEY.value() || (cfg.exists && cfg.get("autoAnalisis") === false)) return;
-  console.log("análisis automático", await COPILOTO.barrido());
-});
+// (Se retiró el análisis automático de ventas cada 10 minutos: era de Casa Dorada)
 
 // Fotos, audios, videos y documentos que mandan los clientes: se descargan y se guardan para verlos en el chat
 const MEDIA_BUCKET = (PROJECT || "crm-casa-dorada") + "-media";
@@ -563,8 +558,9 @@ exports.media = onRequest({ region: REGION, invoker: "public" }, async (req, res
 // Enviar texto por el canal del contacto (o el indicado)
 exports.sendMessage = onCall({ region: REGION, invoker: "public", secrets: [WA_TOKEN] }, async req => {
   const me = await requireMember(req);
-  const { contactId, text, channel, image } = req.data || {};
-  if (!contactId || (!String(text || "").trim() && !image)) throw new HttpsError("invalid-argument", "Falta el contacto o el mensaje.");
+  const { contactId, text, channel, image, document } = req.data || {};
+  const doc = document && /^https:\/\/diascondios\.web\.app\/api\/archivo\/[a-f0-9]{24}\/[^/]+$/.test(String(document.url || "")) ? { url: String(document.url), filename: String(document.filename || "documento").slice(0, 200) } : undefined;
+  if (!contactId || (!String(text || "").trim() && !image && !doc)) throw new HttpsError("invalid-argument", "Falta el contacto o el mensaje.");
   const cref = db.doc("contacts/" + contactId), c = await cref.get();
   if (!c.exists) throw new HttpsError("not-found", "El contacto no existe.");
   requireAccess(me, c.data());
@@ -575,7 +571,7 @@ exports.sendMessage = onCall({ region: REGION, invoker: "public", secrets: [WA_T
   const ai = await db.doc("settings/asesora").get();
   const pauseH = ai.exists ? Number(ai.get("pauseHours")) || 12 : 12;
   try {
-    return await CH.deliver({ cref, contact, text: String(text || ""), image: image ? String(image) : undefined, channel: ch, msg: { by: req.auth.uid, byName: me.name || "" },
+    return await CH.deliver({ cref, contact, text: String(text || ""), image: image ? String(image) : undefined, document: doc, channel: ch, msg: { by: req.auth.uid, byName: me.name || "" },
       extra: { unread: 0, aiPausedUntil: Date.now() + pauseH * 3600 * 1000 }, sendWhatsApp: waText(contact) });
   } catch (e) { throw new HttpsError("internal", e.message); }
 });
@@ -598,6 +594,37 @@ async function requireAdmin(req) {
   if (me.role !== "admin") throw new HttpsError("permission-denied", "Solo la administradora puede conectar canales.");
   return me;
 }
+// Tienda de Días con Dios (Tienda y Facturación): fotos, página pública, costos de WhatsApp y catálogo de WhatsApp
+const TIENDA = require("./tienda")({ db, admin, bucketName: MEDIA_BUCKET, GRAPH });
+exports.tienda = onCall({ region: REGION, invoker: "public", secrets: [WA_TOKEN], timeoutSeconds: 120 }, async req => {
+  const d = req.data || {};
+  if (d.accion === "costos" || d.accion === "archivo") await requireMember(req); else await requireAdmin(req);
+  try {
+    if (d.accion === "foto") return await TIENDA.guardarFoto(d.imagen, String(d.tipo || ""));
+    if (d.accion === "archivo") return await TIENDA.guardarArchivo(d.archivo, String(d.nombre || ""));
+    if (d.accion === "costos") {
+      if (!WA_WABA_ID.value()) throw new Error("La cuenta de WhatsApp no está configurada.");
+      const hasta = Math.min(Number(d.hasta) || Date.now(), Date.now()), desde = Math.max(Number(d.desde) || hasta - 30 * DAY, hasta - 92 * DAY);
+      return await TIENDA.costos({ token: WA_TOKEN.value(), waba: WA_WABA_ID.value(), desde, hasta });
+    }
+    if (d.accion === "conectar") return await TIENDA.conectarCatalogo({ token: WA_TOKEN.value(), waba: WA_WABA_ID.value(), phoneId: WA_PHONE_ID.value(), catalogId: /^\d{6,25}$/.test(String(d.catalogId || "")) ? String(d.catalogId) : "" });
+    if (d.accion === "sincronizar") return await TIENDA.sincronizar({ token: WA_TOKEN.value() });
+  } catch (e) {
+    if (d.accion === "conectar" || d.accion === "sincronizar") await db.doc("settings/tienda").set({ error: (/permission/i.test(e.message) ? "Falta el permiso de catálogos (catalog_management) en el token de WhatsApp. " : "") + String(e.message).slice(0, 300), errorAt: Date.now() }, { merge: true });
+    throw new HttpsError("failed-precondition", e.message);
+  }
+  throw new HttpsError("invalid-argument", "Acción desconocida.");
+});
+exports.fotoProducto = onRequest({ region: REGION, invoker: "public" }, async (req, res) => {
+  try { await TIENDA.servirFoto(req, res); } catch (e) { console.error("foto", e); res.sendStatus(500); }
+});
+exports.tiendaPublica = onRequest({ region: REGION, invoker: "public" }, async (req, res) => {
+  try { res.set("Cache-Control", "public, max-age=120"); const ch = (await db.doc("settings/channels").get()).data() || {};
+    const wa = String((ch.waStatus && ch.waStatus.phone) || "").replace(/\D/g, ""); // número público del negocio, para el botón "Lo quiero"
+    res.json({ productos: await TIENDA.listaPublica(), whatsapp: wa }); }
+  catch (e) { console.error("tienda", e); res.sendStatus(500); }
+});
+
 // Foto de perfil de WhatsApp (Integraciones › WhatsApp): { accion: "ver" } o { accion: "cambiar", imagen: base64, tipo: "image/jpeg", linea? }
 const PERFIL_WA = require("./perfil-wa")({ GRAPH });
 exports.fotoWhatsApp = onCall({ region: REGION, invoker: "public", secrets: [WA_TOKEN] }, async req => {
@@ -606,9 +633,10 @@ exports.fotoWhatsApp = onCall({ region: REGION, invoker: "public", secrets: [WA_
   const phoneId = d.linea && lines.some(l => String(l.id) === String(d.linea)) ? String(d.linea) : WA_PHONE_ID.value();
   if (!phoneId) throw new HttpsError("failed-precondition", "La foto solo se cambia desde aquí con WhatsApp conectado por la API de Meta. Con código QR, cámbiala en la app de WhatsApp Business del celular.");
   try {
+    if (d.accion === "perfil") return await PERFIL_WA.guardar({ token: WA_TOKEN.value(), phoneId, datos: d.datos || {} });
     if (d.accion === "cambiar") return await PERFIL_WA.cambiar({ token: WA_TOKEN.value(), phoneId, buf: Buffer.from(String(d.imagen || ""), "base64"), mime: String(d.tipo || "") });
     return await PERFIL_WA.ver({ token: WA_TOKEN.value(), phoneId });
-  } catch (e) { throw new HttpsError("failed-precondition", "Meta no dejó cambiar la foto: " + e.message); }
+  } catch (e) { throw new HttpsError("failed-precondition", (d.accion === "perfil" ? "Meta no dejó guardar el perfil: " : "Meta no dejó cambiar la foto: ") + e.message); }
 });
 exports.connectTelegram = onCall({ region: REGION, invoker: "public" }, async req => {
   await requireAdmin(req);
@@ -804,7 +832,7 @@ exports.voz = onCall({ region: REGION, invoker: "public", timeoutSeconds: 60 }, 
       const key = ((await db.doc("private/voz").get()).data() || {}).apiKey, voice = String(d.voiceId || ((await db.doc("settings/voz").get()).data() || {}).voiceId || "");
       if (!key || !voice) throw new Error("Primero conecta ElevenLabs y elige una voz.");
       const r = await fetch(`${XI}/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_64`, { method: "POST", headers: { "xi-api-key": key, "Content-Type": "application/json", Accept: "audio/mpeg" },
-        body: JSON.stringify({ text: String(d.text || "Hola, te habla la asesora de Casa Dorada. ¿En qué te puedo ayudar?").slice(0, 300), model_id: "eleven_multilingual_v2" }) });
+        body: JSON.stringify({ text: String(d.text || "Hola, te escribimos de Días con Dios. ¿En qué te podemos acompañar?").slice(0, 300), model_id: "eleven_multilingual_v2" }) });
       if (!r.ok) throw new Error("ElevenLabs no pudo generar el audio (" + r.status + ").");
       return { audio: Buffer.from(await r.arrayBuffer()).toString("base64") };
     }
@@ -839,42 +867,7 @@ exports.forms = onRequest({ region: REGION, invoker: "public" }, async (req, res
   catch (e) { console.error("forms", e); res.status(500).json({ error: "Error del servidor." }); }
 });
 
-// ---------- Aplicaciones: Shopify y Siigo ----------
-const APPS = require("./apps")({ db, admin, phoneId });
-exports.shopifyWebhook = onRequest({ region: REGION, invoker: "public" }, async (req, res) => {
-  if (req.method !== "POST") return res.sendStatus(405);
-  try { await APPS.shopifyWebhook(req, res); }
-  catch (e) { console.error("shopify", e); res.sendStatus(500); } // Shopify reintenta
-});
-// Shopify al día: cada hora se vuelven a leer los productos (stock, precios, fotos) y los descuentos
-exports.sincronizarShopify = onSchedule({ schedule: "every 60 minutes", timeZone: "America/Bogota", region: REGION, timeoutSeconds: 540, memory: "512MiB" }, async () => {
-  try { console.log("productos de Shopify", await APPS.syncProducts()); } catch (e) { console.error("productos de Shopify", e.message); }
-  try { console.log("descuentos de Shopify", await APPS.syncDiscounts()); } catch (e) { console.error("descuentos de Shopify", e.message); }
-  try { console.log("carritos de Shopify", await APPS.syncCheckouts()); } catch (e) { console.error("carritos de Shopify", e.message); }
-});
-
-// ---------- Carritos abandonados: recordatorio por WhatsApp (ver carritos.js) ----------
-const CART = require("./carritos")({ db, send: autoSend });
-exports.recordarCarritos = onSchedule({ schedule: "every 15 minutes", timeZone: "America/Bogota", ...AUTO_OPTS, timeoutSeconds: 300 }, async () => {
-  console.log("carritos", await CART.sweep());
-});
-exports.carritos = onCall({ ...AUTO_OPTS, invoker: "public", timeoutSeconds: 300 }, async req => {
-  const me = await requireMember(req);
-  if (me.role !== "admin") throw new HttpsError("permission-denied", "Solo la administradora maneja los carritos.");
-  const d = req.data || {};
-  try {
-    if (d.action === "recordar") return { out: await CART.remind(String(d.id || ""), { manual: true, byName: me.name || "Equipo" }) };
-    if (d.action === "sincronizar") return { out: await APPS.syncCheckouts() };
-    throw new Error("Acción desconocida.");
-  } catch (e) { throw new HttpsError("failed-precondition", e.message); }
-});
-exports.apps = onCall({ region: REGION, invoker: "public", timeoutSeconds: 300 }, async req => {
-  const me = await requireMember(req);
-  const { action } = req.data || {};
-  if (action !== "siigoInvoice" && me.role !== "admin") throw new HttpsError("permission-denied", "Solo la administradora puede configurar aplicaciones.");
-  try { return await APPS.manage(action, req.data || {}); }
-  catch (e) { throw new HttpsError("failed-precondition", e.message); }
-});
+// (Se retiraron Shopify, Siigo y los recordatorios de carritos abandonados: eran de Casa Dorada)
 
 exports.createTeamUser = onCall({ region: REGION, invoker: "public" }, async req => {
   const me = await requireMember(req);

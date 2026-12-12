@@ -1,15 +1,14 @@
 {
-  "name": "House Chat",
-  "short_name": "House Chat",
-  "description": "CRM de ventas por WhatsApp de Casa Dorada",
+  "name": "Días con Dios",
+  "short_name": "Días con Dios",
+  "description": "CRM de la comunidad Días con Dios",
   "start_url": "/#hoy",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" },
-    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+    { "src": "/logo-dcd-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/logo-dcd-180.png", "sizes": "180x180", "type": "image/png" }
   ]
 }

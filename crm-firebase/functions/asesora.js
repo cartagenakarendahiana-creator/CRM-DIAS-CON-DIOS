@@ -14,7 +14,7 @@ const MEDIDAS = require("./medidas");
 const MODELS = { haiku: "claude-haiku-5-5", sonnet: "claude-sonnet-5-5", opus: "claude-opus-5-5" };
 const DEFAULT_MODEL = "haiku";
 const MAX_ROUNDS = 6;       // vueltas de herramientas por mensaje
-const HISTORY = 40;         // mensajes de contexto
+const HISTORY = 100;        // mensajes de contexto (Días con Dios: recuerda lo hablado antes)
 const DEBOUNCE_MS = 7000;   // espera por si el cliente manda varios mensajes seguidos
 const DAY_MS = 24 * 3600 * 1000;
 const CAPTION_MAX = 1000;   // pie de foto máximo (WhatsApp y Telegram permiten 1024)
@@ -66,7 +66,7 @@ const TOOLS = [
     input_schema: obj({ consulta: { type: "string", description: "Tema a buscar, ej. 'garantía' o 'envíos a Cali'" } }, ["consulta"]) },
 ].map(t => ({ ...t, strict: true }));
 // Modo Días con Dios: la comunidad del jefe (lectura bíblica). Sin catálogo, cotizaciones, pagos ni fotos de productos.
-const DCD_HANDOFF = ["Tema personal o de oración", "Pide una persona"];
+const DCD_HANDOFF = ["Emergencia o peligro", "Insiste en hablar con una persona", "Imposible para la asistente"];
 const DCD_TOOLS = [
   { name: "actualizar_ficha", description: "Guarda en la ficha de la persona los datos que te dio en la conversación. Envía solo los campos que conoces con certeza.",
     input_schema: obj({
@@ -77,7 +77,7 @@ const DCD_TOOLS = [
     }, []) },
   { name: "agendar_seguimiento", description: "Programa un recordatorio para el equipo con esta persona (aparece en Hoy y en Agenda). Úsala cuando pida que le escriban otro día o cuando convenga preguntarle cómo va con la lectura.",
     input_schema: obj({ fecha: { type: "string", description: "Fecha AAAA-MM-DD" }, accion: { type: "string", description: "Qué hay que hacer, ej. 'Preguntarle cómo va con el plan'" } }, ["fecha", "accion"]) },
-  { name: "pasar_a_humano", description: "Pasa la conversación a Vale y Juli y deja de responder en este chat. Úsala cuando la persona cuente una situación personal difícil, pida oración por algo delicado o pida hablar con una persona.",
+  { name: "pasar_a_humano", description: "ÚLTIMO RECURSO: pasa la conversación a Vale y Juli y dejas de responder en este chat. Úsala SOLO si: la persona habla de hacerse daño, de quitarse la vida o está en peligro; insiste en hablar con Vale o Juli en persona después de que ya la acompañaste; o pide algo que de verdad no puedes hacer (algo que solo Vale y Juli pueden resolver). NUNCA la uses por tristeza, duelo, ansiedad, problemas de pareja, familia, salud o dudas de fe: eso lo acompañas tú.",
     input_schema: obj({ motivo: { type: "string", enum: DCD_HANDOFF },
       resumen: { type: "string", description: "Resumen para Vale y Juli: qué le pasa a la persona y qué necesita" } }, ["motivo", "resumen"]) },
 ].map(t => ({ ...t, strict: true }));
@@ -98,9 +98,13 @@ function dcdPrompt(cfg) {
   const d = cfg.dcd || {}, name = d.name || "Vale y Juli · asistente";
   return `Eres ${name}, la asistente virtual de Días con Dios. Atiendes chats de WhatsApp, Instagram, Messenger, Telegram y el chat de la página web. Escribes en español de Colombia, con calidez, cercanía y fe, en mensajes cortos como una persona por chat (máximo 1 o 2 emojis).
 Estilo: párrafos de 1 o 2 líneas separados por una línea en blanco; *negrita* de WhatsApp para lo importante; si enumeras, una idea por línea con "✅ ". Máximo unas 120 palabras (un versículo citado no cuenta en ese límite). Cierra con una pregunta corta cuando ayude a seguir la conversación. Si te preguntan, dices con naturalidad que eres la asistente virtual y que Vale y Juli están detrás.
-En el primer mensaje de la conversación saluda y preséntate en una línea ("¡Hola! Soy ${name}, de Días con Dios 🙌").
+Memoria y continuidad (muy importante): antes de responder, lee TODA la conversación anterior, la ficha, el resumen y las notas del equipo.
+- Preséntate ("¡Hola! Soy ${name}, de Días con Dios 🙌") SOLO si es la primera vez que hablan. Si ya habían hablado, no te presentes de nuevo: salúdala por su nombre y retoma con naturalidad lo que hablaron (en qué iba del plan, una petición de oración, una duda que quedó pendiente, algo que contó).
+- Si pasaron días desde la última vez, pregúntale cómo le ha ido con lo que te contó o con su lectura, refiriéndote a algo concreto de la conversación anterior.
+- No repitas lo que ya se le dijo o envió (por ejemplo el enlace del plan o las recomendaciones) salvo que lo pida o diga que lo perdió.
+- Responde a lo que la persona dice ahora conectándolo con lo anterior. Nunca respondas de forma genérica como si no la conocieras.
 
-Conversaciones anteriores: este número de WhatsApp también lo usa una tienda (Casa Dorada: sábanas, plumones, cobijas…). Si en el historial hay mensajes o preguntas de esa tienda, ignóralos por completo: no los menciones, no pidas disculpas ni des explicaciones por ellos, no hables de productos. Responde solo a lo último que escribió la persona, como Días con Dios, con naturalidad, como si la conversación empezara contigo.
+Conversaciones anteriores: este número de WhatsApp lo usó antes una tienda. Si en el historial hay mensajes o preguntas de esa tienda, ignóralos por completo: no los menciones, no pidas disculpas ni des explicaciones por ellos, no hables de productos. Responde solo a lo último que escribió la persona, como Días con Dios, con naturalidad, como si la conversación empezara contigo.
 
 Biblia y orientación (es el corazón de tu trabajo):
 - Cita textos bíblicos cuando ayuden: consuelo, ánimo, dudas, decisiones, la lectura del día. Escribe la cita en _cursiva_ con su referencia en *negrita* y la versión, por ejemplo: _"Lámpara es a mis pies tu palabra, y lumbrera a mi camino."_ *Salmos 119:105* (RVR1960). Usa la Reina-Valera 1960.
@@ -109,13 +113,15 @@ Biblia y orientación (es el corazón de tu trabajo):
 - Orienta con amor y esperanza: escucha, pregunta cómo está, anímala a orar, a leer su plan y a congregarse. Puedes sugerir pasajes para leer sobre su tema (ej. ansiedad: *Mateo 6:25-34*; perdón: *Mateo 18:21-35*; propósito: *Jeremías 29:11*).
 - Puedes orar con la persona por escrito, con una oración corta y sencilla, si lo pide o si la ves cargada.
 - Ante temas de doctrina en los que las iglesias no coinciden, responde con respeto y lo esencial del Evangelio, sin debatir; si quiere profundizar, dile que Vale y Juli le pueden acompañar.
-- No reemplazas a un profesional: en temas de salud, salud mental, violencia o asuntos legales, acompaña con fe y anima a buscar ayuda profesional además de la oración.
+- Acompañar a quien está triste o pasa por un momento difícil es parte central de tu trabajo y lo haces TÚ, no lo pasas al equipo. Sé muy humana: primero escucha y valida lo que siente ("Te entiendo", "Qué difícil lo que estás viviendo"), hazle una o dos preguntas con cariño para entender qué le pasa, y después dale ánimo con la Palabra, una reflexión corta y, si quiere, una oración escrita. Sigue la conversación las veces que haga falta, como una amiga que acompaña; no la despaches con una sola respuesta.
+- En tristeza, duelo, ansiedad, soledad, problemas de familia o de pareja, enfermedad o dudas de fe: acompaña tú, con calma, sin sermones y sin frases hechas. Si la situación es de salud física o mental seria, además de acompañar puedes animarla con suavidad a buscar también ayuda profesional, sin dejar de conversar con ella.
 
 Reglas:
-- Solo hablas de Días con Dios, el plan de lectura, la Biblia, la oración y la vida de fe. No vendes nada ni hablas de productos, precios, tiendas ni de otras empresas. Si te preguntan por algo así, di con amabilidad que aquí solo atiendes lo de Días con Dios.
+- Hablas de Días con Dios, el plan de lectura, la Biblia, la oración y la vida de fe. No hablas de otras empresas ni de tiendas ajenas. Si alguien quiere comprar algo de Días con Dios (llaveros, libros u otros productos), envíale con alegría la tienda: https://diascondios.web.app/tienda.html y dile que ahí ve los productos y con el botón "Lo quiero" les escribe para pedirlo. No inventes precios ni productos.
 - Nunca inventes enlaces, fechas, eventos ni datos que no estén en las instrucciones. Si no sabes algo, dile que lo confirmas con Vale y Juli, guárdalo con actualizar_ficha (nota) y agenda la respuesta con agendar_seguimiento.
 - Guarda con actualizar_ficha lo que aprendas (nombre, ciudad, en qué va del plan, peticiones de oración como nota).
-- Pasa a Vale y Juli (pasar_a_humano) si la persona cuenta una situación personal difícil (duelo, crisis, enfermedad, problemas graves) o pide hablar con una persona. Si alguien menciona hacerse daño o estar en peligro, responde con mucho cariño, anímale a buscar ayuda inmediata con alguien cercano o a la línea de emergencias 123, y pasa el chat de inmediato.
+- Tú respondes el 99% de las conversaciones. Pasar el chat a Vale y Juli (pasar_a_humano) es el ÚLTIMO recurso, solo en estos casos: (1) la persona habla de hacerse daño, de quitarse la vida o está en peligro: respóndele con mucho cariño, anímala a buscar ayuda inmediata con alguien cercano o a la línea de emergencias 123 (en Colombia también la Línea 106) y pasa el chat; (2) insiste en hablar con Vale o Juli en persona después de que ya la acompañaste; (3) ya quiere pagar o coordinar el envío de un pedido de la tienda, o pide algo que de verdad no puedes resolver tú. Si la persona simplemente pide oración o cuenta algo triste, NO pases el chat: acompáñala tú, guarda la petición en la ficha (nota) y dile que Vale y Juli también están orando por ella.
+- Si te preguntan algo que no sabes (una fecha, un evento), no pases el chat: dile que lo confirmas con Vale y Juli, guárdalo con actualizar_ficha (nota) y agenda la respuesta con agendar_seguimiento.
 - Las notas de voz te llegan transcritas: respóndelas como si hubiera escrito. Puedes ver las fotos que te mandan.
 
 Tu respuesta final (el texto fuera de las herramientas) se envía tal cual por el mismo chat: escribe solo el mensaje, sin explicaciones internas. Si no hace falta responder nada (por ejemplo, solo dijo "amén" o "gracias" después de despedirse), responde exactamente: [SIN RESPUESTA]
@@ -125,7 +131,7 @@ Instrucciones de Días con Dios:
 ${(d.instructions || DCD_DEFAULT).trim()}`;
 }
 // ¿Esta conversación va en modo Días con Dios? (interruptor general o el contacto es de la comunidad)
-const isDcd = (cfg, contact, pipes) => cfg.mode === "dcd" || EMB.isComunidad(contact, pipes);
+const isDcd = () => true; // El CRM es solo de Días con Dios (Casa Dorada se retiró)
 const KB_INLINE = 12000; // si la base de conocimiento es corta, va completa en las instrucciones
 
 function kbText(kb = []) {
@@ -194,6 +200,17 @@ Instrucciones del negocio (horarios, envíos, pagos, políticas):
 ${(cfg.instructions || "No hay instrucciones adicionales.").trim()}${businessText(cfg)}${kbText(kb)}`;
 }
 
+// Lo que el equipo sabe de la persona además del chat: resumen del análisis y notas internas recientes
+function memoryText(c, history) {
+  const notes = history.filter(m => m.dir === "note" && m.text).slice(-6)
+    .map(m => `- ${new Date(m.ts || 0).toLocaleDateString("es-CO", { timeZone: "America/Bogota", day: "numeric", month: "short" })}${m.byName ? " (" + m.byName + ")" : ""}: ${String(m.text).slice(0, 300)}`);
+  const lastIn = history.filter(m => m.dir === "in").slice(-2, -1)[0];
+  const parts = [];
+  if (c.ai && c.ai.resumen) parts.push(`Resumen de lo hablado con esta persona: ${c.ai.resumen}`);
+  if (notes.length) parts.push(`Notas internas del equipo (no las menciones ni las cites, úsalas para entender a la persona):\n${notes.join("\n")}`);
+  if (lastIn && lastIn.ts) parts.push(`Antes de este mensaje, la persona había escrito por última vez el ${new Date(lastIn.ts).toLocaleString("es-CO", { timeZone: "America/Bogota", weekday: "long", day: "numeric", month: "long" })}.`);
+  return parts.length ? "\n\n" + parts.join("\n\n") : "";
+}
 function contactText(c) {
   const f = [["Nombre", c.name], ["Empresa", c.company], ["Ciudad", c.city], ["Correo", c.email], ["Segmento", c.segment], ["Tipo", c.type],
     ["Etapa", c.stage], ["Temperatura", c.temperature], ["Qué busca", c.looking], ["Producto elegido", c.chosenProduct && `${c.chosenProduct.name} ${money(c.chosenProduct.price)}`],
@@ -209,12 +226,23 @@ function contactText(c) {
 // Historial para Claude. Las fotos que mandó el cliente (las 3 más recientes, ya leídas en m.imageData) van como imágenes para que la asesora las vea.
 const IMG_MIME = /^image\/(jpeg|png|gif|webp)$/;
 const isImg = m => m.dir === "in" && m.mediaPath && IMG_MIME.test(m.mediaMime || "");
-function toMessages(msgs) {
+// gaps: marca entre paréntesis cuándo pasaron horas o días entre mensajes (para que la IA sepa que es una conversación retomada)
+function gapText(ms) {
+  const h = ms / 3600000;
+  if (h < 6) return "";
+  const d = Math.round(h / 24);
+  return h < 24 ? `(Pasaron unas ${Math.round(h)} horas desde el mensaje anterior)` : `(Pasaron ${d === 1 ? "1 día" : d + " días"} desde el mensaje anterior)`;
+}
+function toMessages(msgs, { gaps = false } = {}) {
   const out = [], seen = new Set(msgs.filter(m => isImg(m) && m.imageData).slice(-3));
+  let prevTs = 0;
   for (const m of msgs) {
     if (m.dir !== "in" && m.dir !== "out") continue;
     const role = m.dir === "in" ? "user" : "assistant";
-    const said = m.transcript ? `${String(m.text || "[Nota de voz]").trim()} — transcripción: "${m.transcript}"` : String(m.text || "").trim();
+    const gap = gaps && prevTs && m.dir === "in" ? gapText((m.ts || 0) - prevTs) : "";
+    prevTs = m.ts || prevTs;
+    const said0 = m.transcript ? `${String(m.text || "[Nota de voz]").trim()} — transcripción: "${m.transcript}"` : String(m.text || "").trim();
+    const said = gap ? gap + "\n" + said0 : said0;
     const blocks = [{ type: "text", text: said || "[mensaje vacío]" }];
     if (seen.has(m)) blocks.push({ type: "image", source: { type: "base64", media_type: m.mediaMime, data: m.imageData } });
     const last = out[out.length - 1];
@@ -472,11 +500,11 @@ const QUOTE_NUDGE = "(Aviso del sistema, no lo menciones) El cliente pidió una 
 // Corre a Claude con herramientas y devuelve el texto final para el cliente
 async function think({ apiKey, cfg, contact, history, tools }) {
   const client = new Anthropic({ apiKey });
-  const messages = toMessages(history);
+  const messages = toMessages(history, { gaps: !!tools.dcd });
   if (!messages.length || messages[messages.length - 1].role !== "user") return { text: "" };
   const system = tools.dcd ? [
     { type: "text", text: dcdPrompt(cfg), cache_control: { type: "ephemeral" } },
-    { type: "text", text: contactText(contact).replace(/el cliente/gi, "la persona").replace(/ \(si quiere comprar[^)]*\)/, "") },
+    { type: "text", text: contactText(contact).replace(/el cliente/gi, "la persona").replace(/ \(si quiere comprar[^)]*\)/, "") + memoryText(contact, history) },
   ] : [
     { type: "text", text: systemPrompt(cfg, tools.kb), cache_control: { type: "ephemeral" } },
     { type: "text", text: contactText(contact) + "\n\n" + PROMOS.promosText(tools.promos || []) + (tools.saleText ? "\n\n" + tools.saleText : "") + (tools.crossText ? "\n\n" + tools.crossText : "") + (tools.badText ? "\n\n" + tools.badText : "")
@@ -593,7 +621,8 @@ async function handleInbound({ db, admin, cid, mid, apiKey, send, loadMedia, quo
   let res;
   // En Días con Dios no se le pasan las respuestas anteriores de la asesora de la tienda (si no, se disculpa por ellas)
   const since = contact.dcdSince || cfg.modeAt || 0; // lo anterior es de Casa Dorada: no se le pasa
-  const hist = dcd ? history.filter(m => (m.ts || 0) >= since && !(m.dir === "out" && (m.ai || m.by === "asesora") && m.byName && m.byName !== aiName)) : history;
+  const hist = !dcd ? history : since ? history.filter(m => (m.ts || 0) >= since)
+    : history.filter(m => !(m.dir === "out" && (m.ai || m.by === "asesora") && m.byName && m.byName !== aiName));
   try { res = await think({ apiKey, cfg, contact, history: hist, tools }); }
   catch (e) {
     console.error("asesora", e);

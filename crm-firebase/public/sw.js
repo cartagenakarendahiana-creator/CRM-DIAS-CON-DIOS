@@ -1,4 +1,4 @@
-// Service worker de House Chat: solo muestra las notificaciones push (no guarda la app en caché).
+// Service worker del CRM de Días con Dios: solo muestra las notificaciones push (no guarda la app en caché).
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 
@@ -7,11 +7,11 @@ self.addEventListener("push", e => {
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : "" }; }
   e.waitUntil(self.registration.showNotification(d.title || "Días con Dios", {
     body: d.body || "Tienes un mensaje nuevo", tag: d.tag || undefined, renotify: !!d.tag,
-    icon: d.icon || "/icon-512.png", badge: d.icon || "/icon-512.png", timestamp: d.ts || Date.now(), data: { url: d.url || "/#conv" },
+    icon: d.icon || "/logo-dcd-512.png", badge: d.icon || "/logo-dcd-180.png", timestamp: d.ts || Date.now(), data: { url: d.url || "/#conv" },
   }));
 });
 
-// Al tocar la notificación: abre ese chat (en la ventana de House Chat que ya esté abierta, si hay una)
+// Al tocar la notificación: abre ese chat (en la ventana del CRM que ya esté abierta, si hay una)
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || "/", self.location.origin).href;

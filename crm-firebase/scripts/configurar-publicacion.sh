@@ -1,9 +1,9 @@
 #!/bin/bash
 # Se corre UNA SOLA VEZ en Cloud Shell. Le da permiso a GitHub (solo a este repositorio) para publicar
-# House Chat en Firebase, sin guardar claves: GitHub demuestra quién es y Google le presta la cuenta github-deploy.
+# el CRM Días con Dios en Firebase, sin guardar claves: GitHub demuestra quién es y Google le presta la cuenta github-deploy.
 set -e
 P=crm-casa-dorada
-REPO=cartagenakarendahiana-creator/CRM-CASA-DORADA-
+REPO=cartagenakarendahiana-creator/CRM-DIAS-CON-DIOS
 SA=github-deploy@$P.iam.gserviceaccount.com
 gcloud config set project $P >/dev/null
 N=$(gcloud projects describe $P --format='value(projectNumber)')

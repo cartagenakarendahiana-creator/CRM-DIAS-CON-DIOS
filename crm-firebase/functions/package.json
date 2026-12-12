@@ -1,5 +1,5 @@
 {
-  "name": "casa-dorada-crm-functions",
+  "name": "dias-con-dios-crm-functions",
   "private": true,
   "main": "index.js",
   "engines": { "node": "22" },

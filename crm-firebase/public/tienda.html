@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tienda · Días con Dios</title>
+<meta name="description" content="Productos de Días con Dios. Pídelos por WhatsApp.">
+<link rel="icon" href="logo-dcd-512.png" type="image/png">
+<link rel="apple-touch-icon" href="logo-dcd-180.png">
+<style>
+  :root{--gold:#c9a24a;--gold-d:#8a6a1f;--ink:#141414;--ivory:#faf6ee;--muted:#6f675a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--ivory);color:var(--ink)}
+  header{background:#0d0d0d;color:#f3e6c4;text-align:center;padding:28px 16px 24px}
+  header img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+  header h1{margin:10px 0 4px;font-size:24px;letter-spacing:.02em;color:#e3c27a;font-weight:600}
+  header p{margin:0;color:#bfb59f;font-size:14px}
+  main{max-width:1100px;margin:0 auto;padding:20px 14px 48px}
+  .cats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+  .cats button{border:1px solid #e3d7bd;background:#fff;border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer;color:var(--ink)}
+  .cats button.on{background:var(--ink);color:#e3c27a;border-color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+  .card{background:#fff;border:1px solid #ece3cf;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:16px}
+  .card:target{outline:2px solid var(--gold);outline-offset:2px}
+  .img{aspect-ratio:1;background:#f3ecdc;position:relative}
+  .img img{width:100%;height:100%;object-fit:cover;display:block}
+  .tag{position:absolute;top:10px;left:10px;background:#111;color:#e3c27a;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px}
+  .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .body h2{font-size:15px;margin:0;line-height:1.3}
+  .body small{color:var(--muted);font-size:12px}
+  .body p{margin:0;color:#4a443a;font-size:13px;line-height:1.45;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .price{font-weight:700;color:var(--gold-d);font-size:16px;margin-top:auto;font-variant-numeric:tabular-nums}
+  .buy{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:#e3c27a;text-decoration:none;border-radius:12px;padding:10px;font-weight:600;font-size:14px}
+  .buy:hover{background:#000}
+  .buy[aria-disabled="true"]{background:#bbb;color:#fff;pointer-events:none}
+  .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 10px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:0 0 28px}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo-dcd-perfil.jpg" alt="Días con Dios">
+  <h1>Tienda Días con Dios</h1>
+  <p>Escoge lo que quieras y pídelo por WhatsApp.</p>
+</header>
+<main>
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="grid"><div class="empty">Cargando productos…</div></div>
+</main>
+<footer>Días con Dios · <a href="privacidad.html">Privacidad</a></footer>
+<script>
+(function () {
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var money = function (n) { return "$" + Number(n || 0).toLocaleString("es-CO"); };
+  var all = [], wa = "", cat = "";
+  function draw() {
+    var cats = [];
+    all.forEach(function (p) { if (p.category && cats.indexOf(p.category) < 0) cats.push(p.category); });
+    document.getElementById("cats").innerHTML = cats.length > 1 ? ['<button data-c="" class="' + (cat ? "" : "on") + '">Todo</button>'].concat(cats.map(function (c) { return '<button data-c="' + esc(c) + '" class="' + (c === cat ? "on" : "") + '">' + esc(c) + "</button>"; })).join("") : "";
+    var list = all.filter(function (p) { return !cat || p.category === cat; });
+    document.getElementById("grid").innerHTML = list.length ? list.map(function (p) {
+      var text = "Hola, quiero este producto: " + p.name + " (" + money(p.price) + ")";
+      var link = wa ? "https://wa.me/" + wa + "?text=" + encodeURIComponent(text) : "";
+      return '<article class="card" id="' + esc(p.id) + '"><div class="img">' + (p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy">' : "") +
+        (p.available ? "" : '<span class="tag">Agotado</span>') + '</div><div class="body"><h2>' + esc(p.name) + "</h2>" + (p.category ? "<small>" + esc(p.category) + "</small>" : "") +
+        (p.desc ? "<p>" + esc(p.desc) + "</p>" : "") + '<span class="price">' + money(p.price) + "</span>" +
+        '<a class="buy" href="' + esc(link || "#") + '" target="_blank" rel="noopener"' + (link && p.available ? "" : ' aria-disabled="true"') + ">" + (p.available ? "Lo quiero" : "Agotado") + "</a></div></article>";
+    }).join("") : '<div class="empty">Pronto tendremos productos aquí.</div>';
+    if (location.hash) { var t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
+  }
+  document.getElementById("cats").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; cat = b.dataset.c; draw(); };
+  fetch("/api/tienda").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { all = j.productos || []; wa = j.whatsapp || ""; draw(); })
+    .catch(function () { document.getElementById("grid").innerHTML = '<div class="empty">No pudimos cargar la tienda. Intenta de nuevo en un momento.</div>'; });
+})();
+</script>
+</body>
+</html>

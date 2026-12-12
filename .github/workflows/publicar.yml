@@ -1,7 +1,7 @@
 # Publica House Chat en Firebase cada vez que cambia main (o a mano desde la pestaña Actions).
 # Entra a Google sin claves guardadas (Workload Identity Federation): el permiso se crea una sola vez
 # con crm-firebase/scripts/configurar-publicacion.sh en Cloud Shell.
-name: Publicar House Chat
+name: Publicar CRM Días con Dios
 
 on:
   push:

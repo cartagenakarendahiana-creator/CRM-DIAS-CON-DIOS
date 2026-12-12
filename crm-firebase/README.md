@@ -1,6 +1,8 @@
-# Casa Dorada CRM (Firebase)
+# CRM Días con Dios (Firebase)
 
-CRM de ventas por WhatsApp para Casa Dorada: dice a quién atender hoy, en qué orden y con qué mensaje.
+CRM de la comunidad Días con Dios por WhatsApp: dice a quién atender hoy, en qué orden y con qué mensaje.
+
+Dirección: **https://diascondios.web.app** (las direcciones antiguas crm-casa-dorada.web.app y housechat.web.app siguen funcionando).
 
 - **Hoy**: lista "Necesita tu intervención", ordenada por la ventana de 24 h de WhatsApp. Cada cliente muestra qué busca, el producto elegido, el paso para cerrar la venta, un mensaje sugerido y "Ya terminó".
 - **Conversaciones**: una sola bandeja para WhatsApp, Instagram, Messenger, Telegram y el chat web, con plantillas aprobadas cuando la ventana está cerrada y notas internas.

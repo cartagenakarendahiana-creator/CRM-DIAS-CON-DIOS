@@ -28,7 +28,7 @@ async function dcdNewPatch(db) {
   let patch = null;
   try {
     const [a, p] = await Promise.all([db.doc("settings/asesora").get(), db.doc("settings/pipelines").get()]);
-    if (a.exists && a.get("mode") === "dcd") {
+    if (true) { // siempre Días con Dios
       const pipe = ((p.exists && p.get("list")) || []).find(x => x && /dias con dios/.test(norm(x.name)));
       patch = { tags: ["Días con Dios"], ...(pipe ? { pipeline: pipe.id, stage: (pipe.stages || ["Nuevo"])[0] } : {}) };
     }

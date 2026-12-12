@@ -1,4 +1,7 @@
-# CRM Casa Dorada
+# CRM Días con Dios
+
+El CRM en uso está en `crm-firebase/` y se abre en **https://diascondios.web.app**. Lo que sigue describe la primera versión (archivo único), que ya no se usa.
+
 
 CRM en un solo archivo (`index.html`) hecho a la medida del libro **CasaDorada_CRM.xlsx**. No necesita servidor ni instalación.
 

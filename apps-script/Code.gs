@@ -1,5 +1,5 @@
 /**
- * CRM Casa Dorada — servidor en Google Apps Script.
+ * CRM Días con Dios — servidor en Google Apps Script.
  *
  * Se instala dentro de la hoja CasaDorada_CRM (Extensiones › Apps Script) y
  * guarda directamente en sus pestañas. Las columnas "ID CRM",
@@ -13,7 +13,7 @@ var CRM_COLS = ['ID CRM', 'Modificado CRM', 'Historial CRM'];
 
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('CRM Casa Dorada')
+    .setTitle('CRM Días con Dios')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }

@@ -53,6 +53,14 @@ async function copy(text) {
 const errMsg = e => (e && (e.message || e.code)) || String(e);
 
 const ICONS = {
+  inicio: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+  clip: '<path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/>',
+  rapida: '<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',
+  respuestas: '<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',
+  tienda: '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2a3 3 0 0 1-5.3 1.9A3 3 0 0 1 12 14a3 3 0 0 1-2.7-1.1A3 3 0 0 1 4 11z"/><path d="M5 13v7h14v-7"/>',
+  facturacion: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  enlace: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  whatsapp: '<path d="M21 12a9 9 0 0 1-13.2 8L3 21l1.1-4.6A9 9 0 1 1 21 12z"/><path d="M9 9c0 3 2.5 6 6 6l1-1.5-2-1-1 1c-1-.4-2-1.4-2.5-2.5l1-1-1-2z"/>',
   campana: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   hoy: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   conv: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
@@ -110,7 +118,7 @@ function subPipes() {
   const cur = (S.embF || {}).pipe || viewPipes()[0].id;
   return `<div class="subnav">${viewPipes().map(p => `<button data-pipego="${esc(p.id)}" class="${p.id === cur ? "on" : ""}">${esc(p.name)}<span class="count soft">${S.contacts.filter(c => !c.archived && (c.pipeline || "ventas") === p.id).length}</span></button>`).join("")}</div>`;
 }
-// Embudos que trae House Chat (se crean una vez si no existen; la administradora puede renombrarlos o borrarlos)
+// Embudos que trae el CRM (se crean una vez si no existen; la administradora puede renombrarlos o borrarlos)
 const BASE_PIPES = [
   { id: "hoteles", name: "Línea Hotelera", stages: ["Nuevo", "Contactado", "Muestra o visita", "Cotización enviada", "Negociación", "Ganado", "Perdido"] },
   { id: "distribuidores", name: "Distribuidores", stages: ["Nuevo", "Contactado", "Catálogo enviado", "Cotización enviada", "Negociación", "Ganado", "Perdido"] },
@@ -137,9 +145,9 @@ const isDcdPipe = p => !!p && /dias con dios/.test(norm(p.name || ""));
 const DCD_LABELS = { Ganado: "Terminó el plan 🎉", Perdido: "No continuó" };
 const stLabel = (st, p) => (isDcdPipe(p) && DCD_LABELS[st]) || st;
 const allStages = () => [...new Set(pipes().flatMap(p => p.stages))];
-const ST_COLORS = ["#8cb8ff", "#5fcde4", "#f5c84c", "#ff9f5a", "#b48cff", "#f78fb3", "#7bd389", "#a0aec0"];
-const stColor = (st, i) => st === "Ganado" ? "#3dbb73" : st === "Perdido" ? "#ff6b6b" : ST_COLORS[i % ST_COLORS.length];
-const SEGMENTS = ["Hoteles", "Servicio", "Distribución", "Dotación", "WhatsApp", "Otro"];
+const ST_COLORS = ["#c9a46a", "#a8834a", "#8c6b3f", "#b8925c", "#7b6a8f", "#9a6a55", "#6f7d5c", "#5f6f7a"]; // dorados y tonos tierra, como el logo
+const stColor = (st, i) => st === "Ganado" ? "#5f8f5f" : st === "Perdido" ? "#b5615a" : ST_COLORS[i % ST_COLORS.length];
+const SEGMENTS = ["Días con Dios", "WhatsApp", "Otro"];
 const TEMPS = ["🔥 Caliente", "🌤 Tibio", "❄️ Frío"];
 const Q_STATUS = ["Borrador", "Enviada", "Aceptada", "Rechazada", "Convertida"];
 const O_STATUS = ["Nuevo", "En preparación", "Enviado", "Entregado", "Cancelado"];
@@ -238,10 +246,10 @@ if (!fb.configured) {
   });
 }
 
-const APP_NAME = "House Chat";
+const APP_NAME = "Días con Dios";
 function renderLogin(err) {
   root.innerHTML = `<div class="login"><form class="card" id="lf">
-    ${dcdMode() ? `<div class="brand login-brand dcd-word"><img src="logo-dcd-texto.png" alt="Días con Dios"></div>` : `<div class="brand login-brand"><img class="brand-logo" src="logo-hc.svg" alt=""><div><b>${APP_NAME}</b><small>CRM · ${esc(EMPRESA)}</small></div></div>`}
+    ${dcdMode() ? `<div class="brand login-brand dcd-word"><img src="logo-dcd-texto.png" alt="Días con Dios"></div>` : `<div class="brand login-brand"><img class="brand-logo" src="logo-dcd.png" alt=""><div><b>${APP_NAME}</b><small>CRM · ${esc(EMPRESA)}</small></div></div>`}
     <div><label class="lb" for="le">Correo</label><input class="in" id="le" type="email" autocomplete="username" required></div>
     <div><label class="lb" for="lp">Contraseña</label><input class="in" id="lp" type="password" autocomplete="current-password" required></div>
     <p id="lerr" style="margin:0;color:var(--red)">${esc(err || "")}</p>
@@ -275,12 +283,12 @@ const ADMIN_ONLY = new Set(["lineabase", "segmentos", "listas", "ventacruzada", 
 // así al recargar nunca aparece Casa Dorada ni un instante.
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
-const dcdMode = () => S.aiLoaded ? (S.ai || {}).mode === "dcd" : (lsGet("crm-mode") || "dcd") === "dcd";
-const SALES_PAGES = new Set(["pedidos", "cotizaciones", "cartera", "carritos", "oportunidades", "reposicion", "productos", "promociones", "listas", "ventacruzada", "lineabase", "anuncios", "metricas", "agenda"]);
+const dcdMode = () => true; // El CRM es solo de Días con Dios (Casa Dorada se retiró)
+const SALES_PAGES = new Set(["pedidos", "cotizaciones", "cartera", "carritos", "oportunidades", "reposicion", "productos", "promociones", "listas", "ventacruzada", "lineabase", "anuncios", "metricas"]);
 const isDcdContact = c => (c.tags || []).some(t => /dias con dios/.test(norm(t))) || /dias con dios/.test(norm((pipeOf(c) || {}).name));
 const DCD_COLOR = "#8a6a35"; // igual que en functions/canales.js
 const dcdCfg = () => (S.ai || {}).dcd || {};
-const brandLogo = () => dcdMode() ? dcdCfg().logo || "logo-dcd.png" : "logo-hc.svg";
+const brandLogo = () => dcdMode() ? dcdCfg().logo || "logo-dcd.png" : "logo-dcd.png";
 const brandName = () => dcdMode() ? "Días con Dios" : APP_NAME;
 const brandSub = () => dcdMode() ? "CRM" : EMPRESA;
 // En modo Días con Dios, Conversaciones solo muestra la comunidad (y los chats nuevos desde que se activó el modo)
@@ -298,7 +306,7 @@ function applyMode() {
   if (dcdMode()) { r.dataset.mode = "dcd"; r.style.setProperty("--dcd", /^#[0-9a-f]{6}$/i.test(dcdCfg().color || "") ? dcdCfg().color : DCD_COLOR); }
   else { delete r.dataset.mode; r.style.removeProperty("--dcd"); }
   // ícono de la pestaña y del celular según el modo
-  const ico = dcdMode() ? "logo-dcd-512.png" : "icon-512.png?v=2", apple = dcdMode() ? "logo-dcd-180.png" : "apple-touch-icon.png?v=2";
+  const ico = dcdMode() ? "logo-dcd-512.png" : "logo-dcd-512.png", apple = dcdMode() ? "logo-dcd-180.png" : "logo-dcd-180.png";
   document.querySelectorAll('link[rel~="icon"]').forEach(l => { if (!l.href.endsWith(ico)) { l.href = ico; l.type = "image/png"; } });
   document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(l => { if (!l.href.endsWith(apple)) l.href = apple; });
 }
@@ -368,11 +376,12 @@ const canView = k => (isAdmin() || !ADMIN_ONLY.has(k)) && !(dcdMode() && SALES_P
 S.raw = {}; S.allContacts = [];
 const DCD_RX = /dios|dcd|plan|bienvenid|lectura|biblia/;
 const dcdItem = x => x.dcd || (x.createdAt || 0) >= ((S.ai || {}).modeAt || Infinity) || DCD_RX.test(norm((x.name || "") + " " + (x.waName || "")));
-const CD_ONLY = new Set(["quotes", "orders", "products", "promos", "priceLists", "carts"]);
+const CD_ONLY = new Set(["quotes", "orders", "promos", "priceLists", "carts"]);
 function scoped(name, list) {
   if (!dcdMode()) return list;
   if (name === "contacts") return list.filter(inScope);
   if (CD_ONLY.has(name)) return [];
+  if (name === "products") return list.filter(p => p.dcd === true); // solo los de la Tienda de Días con Dios
   if (name === "templates" || name === "campaigns" || name === "segments" || name === "forms") return list.filter(dcdItem);
   if (name === "ratings") return list.filter(r => (r.at || 0) >= ((S.ai || {}).modeAt || 0));
   return list;
@@ -409,6 +418,9 @@ function startData() {
   w("promos", "promos");
   w("priceLists", "priceLists");
   w("segments", "segments");
+  w("pagos", "pagos", { orderBy: ["fecha", "desc"], limit: 2000 });
+  S.unsubs.push(fb.watchDoc("settings/respuestas", d => { S.quickReplies = (d && d.lista) || []; if (S.view === "respuestas" || S.view === "conv") scheduleRender(); }, () => { S.quickReplies = []; }));
+  S.unsubs.push(fb.watchDoc("settings/tienda", d => { S.tiendaCfg = d || {}; if (S.view === "tienda") scheduleRender(); }, () => { S.tiendaCfg = {}; }));
   w("ratings", "ratings", { orderBy: ["at", "desc"], limit: 600 });
   w("aiStats", "aiStats");
   S.unsubs.push(fb.watchDoc("settings/lineaBase", d => { S.base = d || {}; if (S.view === "lineabase") scheduleRender(); }, () => { S.base = {}; }));
@@ -420,7 +432,6 @@ function startData() {
   S.unsubs.push(fb.watchDoc("settings/ventaCruzada", d => { S.cross = d || {}; if (S.view === "ventacruzada") scheduleRender(); }, () => { S.cross = {}; }));
   S.unsubs.push(fb.watchDoc("settings/asesora", d => { S.ai = d || {}; S.aiLoaded = true;
     lsSet("crm-mode", S.ai.mode === "dcd" ? "dcd" : "cd"); lsSet("crm-dcd-color", (S.ai.dcd || {}).color || ""); scheduleRender(); }, () => { S.ai = {}; }));
-  S.unsubs.push(fb.watchDoc("settings/respuestas", d => { S.quick = d || {}; if (["conv", "plantillas"].includes(S.view)) scheduleRender(); }, () => { S.quick = {}; }));
   S.unsubs.push(fb.watchDoc("settings/channels", d => { S.ch = d || {}; scheduleRender(); }, () => { S.ch = {}; }));
   // Estado del puente de WhatsApp por QR (solo la administradora puede leerlo); late cada minuto, así que solo redibuja Canales
   S.unsubs.push(fb.watchDoc("waqr/state", d => { S.waqr = d; if (S.view === "canales" || S.view === "integraciones") scheduleRender(); }, () => { S.waqr = null; }));
@@ -435,13 +446,13 @@ function startData() {
   S.unsubs.push(fb.watchDoc("settings/pipelines", d => { S.pipes = (d && d.list) || []; seedPipes(d); scheduleRender(); }, () => { S.pipes = []; }));
   window.addEventListener("hashchange", route);
   route();
-  setInterval(() => { if (S.view === "hoy" && !document.hidden) scheduleRender(); }, 60000);
+  setInterval(() => { if ((S.view === "hoy" || S.view === "inicio") && !document.hidden) scheduleRender(); }, 60000);
 }
 let rq = false;
 function scheduleRender() { if (S.dragging) { S.pendingRender = true; return; } if (rq) return; rq = true; requestAnimationFrame(() => { rq = false; renderShell(); }); }
 function route() {
-  const [v, id] = (location.hash.slice(1) || "hoy").split("/");
-  S.view = v || "hoy";
+  const [v, id] = (location.hash.slice(1) || "inicio").split("/");
+  S.view = v || "inicio";
   if (!canView(S.view)) { S.view = "hoy"; history.replaceState(null, "", "#hoy"); }
   if (S.view === "conv") S.convSel = id || S.convSel;
   if (S.view === "hoy" && id) S.sel = id;
@@ -451,11 +462,12 @@ const go = (v, id) => { location.hash = v + (id ? "/" + id : ""); };
 
 // ======================= Configuración: todo en un solo lugar (arriba en el menú) =======================
 const AJUSTES = [
-  ["asesora", "Tu agente y modo", "Cómo responde el agente, el modo Días con Dios, el logo y el envío automático del plan", "asesora"],
+  ["asesora", "Asistente virtual", "Cómo responde el asistente, el logo y el envío automático del plan", "asesora"],
   ["integraciones", "Canales", "WhatsApp, Instagram, chat web y foto de perfil", "integraciones"],
   ["conectores", "Conectar otros programas (API)", "La clave para que otros agentes o programas se conecten al CRM, y los avisos automáticos (webhooks)", "integraciones"],
   ["automatizaciones", "Automatizaciones", "Lo que el CRM hace solo: mover de etapa, recordar, enviar mensajes", "automatizaciones"],
-  ["plantillas", "Plantillas y respuestas rápidas", "Plantillas de WhatsApp aprobadas por Meta y textos guardados para el chat", "plantillas"],
+  ["respuestas", "Respuestas rápidas", "Textos guardados para el chat (escribe / para usarlos)", "respuestas"],
+  ["plantillas", "Plantillas", "Plantillas de WhatsApp aprobadas por Meta", "plantillas"],
   ["equipo", "Equipo", "Personas que usan el CRM y qué pueden ver", "equipo"],
   ["importar", "Importar Excel", "Subir tu lista de contactos", "exportar"],
   ["exportar", "Exportar Excel", "Descargar tus contactos", "exportar"],
@@ -468,18 +480,20 @@ function viewAjustes(el) {
 }
 
 // ======================= Estructura =======================
-const navClosed = g => { try { return localStorage.getItem("crm-nav-" + g) === "1"; } catch { return false; } };
+// "Ajustes" arranca cerrado (se usa poco) salvo que estés en una de sus páginas; los demás, abiertos
+const navClosed = g => { const grp = NAV.find(x => x[0] === g); if (grp && grp[1].some(([k]) => navOn(k))) return false; try { const v = localStorage.getItem("crm-nav2-" + g); return v === null ? g === "Ajustes" : v === "1"; } catch { return false; } };
 // Páginas que viven dentro de otra sección del menú
-const NAV_ALIAS = { canales: "integraciones", conectores: "integraciones", apps: "integraciones" };
+const NAV_ALIAS = { canales: "integraciones", conectores: "integraciones", apps: "integraciones", formularios: "integraciones", captacion: "integraciones", productos: "tienda", pagos: "facturacion" };
 const navOn = k => S.view === k || NAV_ALIAS[S.view] === k;
 const NAV = [
-  [null, [["hoy", "Hoy"], ["conv", "Conversaciones"], ["embudo", "Embudo"], ["tareas", "Tareas"], ["contactos", "Contactos"], ["ajustes", "Configuración"]]],
-  ["Ventas", [["pedidos", "Pedidos"], ["cotizaciones", "Cotizaciones"], ["cartera", "Cartera"], ["carritos", "Carritos"], ["oportunidades", "Oportunidades"], ["reposicion", "Avisos de reposición"], ["agenda", "Agenda"]]],
-  ["Catálogo", [["productos", "Productos"], ["promociones", "Promociones"], ["listas", "Precios mayoristas"], ["ventacruzada", "Venta cruzada"]]],
-  ["Crecimiento", [["campanas", "Campañas"], ["segmentos", "Segmentos"], ["formularios", "Formularios"], ["anuncios", "Anuncios"], ["captacion", "Comentarios y web"], ["plantillas", "Plantillas"]]],
-  ["Análisis", [["metricas", "Métricas"], ["calificaciones", "Calificaciones"], ["lineabase", "Línea base"]]],
-  ["Configuración", [["equipo", "Equipo"], ["integraciones", "Integraciones"], ["automatizaciones", "Automatizaciones"], ["importar", "Importar Excel"], ["exportar", "Exportar Excel"], ["asesora", "Tu agente y modo"]]],
+  // Menú de Días con Dios: arriba lo del día a día; Formularios y Comentarios y web siguen existiendo pero no se muestran (no se usan)
+  [null, [["inicio", "Inicio"], ["hoy", "Hoy"], ["conv", "Conversaciones"], ["embudo", "Embudo"], ["tareas", "Tareas"], ["contactos", "Contactos"], ["agenda", "Agenda"], ["ajustes", "Configuración"]]],
+  ["Comunidad", [["campanas", "Campañas"], ["segmentos", "Segmentos"], ["plantillas", "Plantillas"]]],
+  ["Tienda", [["tienda", "Productos"], ["facturacion", "Facturación"]]],
+  ["Ajustes", [["respuestas", "Respuestas rápidas"], ["asesora", "Asistente virtual"], ["calificaciones", "Calidad del asistente"], ["automatizaciones", "Automatizaciones"], ["equipo", "Equipo"], ["integraciones", "Integraciones"], ["importar", "Importar Excel"], ["exportar", "Exportar Excel"]]],
 ];
+// Menú lateral compacto (solo íconos): se recuerda en este dispositivo
+const sideMini = () => { try { return localStorage.getItem("crm-side-mini") === "1" && innerWidth > 860; } catch { return false; } };
 function renderShell() {
   if (!S.me) return;
   const keepScroll = $(".view") ? $(".view").scrollTop : 0;
@@ -488,14 +502,15 @@ function renderShell() {
   applyMode(); rescope(); scanDcdReplies(); unmixCd(); tagNewDcd(); ensureDcdPipe();
   const pend = pendingCount(), unread = S.contacts.filter(c => c.unread > 0 && inScope(c)).length, tdue = tasksDueCount();
   document.title = unread ? `(${unread}) ${brandName()}` : brandName(); // la pestaña muestra cuántos chats tienen mensajes sin leer
-  root.innerHTML = `<div class="app">
+  root.innerHTML = `<div class="app ${sideMini() ? "side-mini" : ""}">
     <aside class="side" id="side">
       <div class="side-top">
         ${dcdMode() && !dcdCfg().logo ? `<div class="brand dcd-word"><img src="logo-dcd-texto.png" alt="Días con Dios"><small>CRM</small></div>` : `<div class="brand"><img class="brand-logo" src="${esc(brandLogo())}" alt=""><div><b>${esc(brandName())}</b><small>${esc(brandSub())}</small></div></div>`}
+        <button class="side-toggle" id="sideToggle" type="button" title="${sideMini() ? "Mostrar el menú" : "Ocultar el menú"}" aria-label="${sideMini() ? "Mostrar el menú" : "Ocultar el menú"}">${icon("chev")}</button>
         <label class="side-search">${icon("buscar")}<input id="gsearch" placeholder="Buscar contacto" value="${esc(S.search)}" autocomplete="off"></label>
       </div>
       <nav class="nav">${NAV.map(([h, items]) => [h, items.filter(([k]) => canView(k))]).filter(([, items]) => items.length).map(([h, items]) => (h ? `<h4><button class="grp" data-grp="${h}" aria-expanded="${!navClosed(h)}">${h}${icon("chev")}</button></h4>` : "") + (h && navClosed(h) && !items.some(([k]) => navOn(k)) ? "" : items.map(([k, t]) =>
-        `<button data-go="${k}" class="${navOn(k) ? "on" : ""}">${icon(k)}<span>${t}</span>${k === "hoy" && pend ? `<span class="count">${pend}</span>` : ""}${k === "conv" && unread ? `<span class="count">${unread}</span>` : ""}${k === "tareas" && tdue ? `<span class="count">${tdue}</span>` : ""}</button>${k === "embudo" && navOn(k) ? subPipes() : ""}`).join(""))).join("")}</nav>
+        `<button data-go="${k}" class="${navOn(k) ? "on" : ""}" title="${esc(t)}">${icon(k)}<span>${t}</span>${k === "hoy" && pend ? `<span class="count">${pend}</span>` : ""}${k === "conv" && unread ? `<span class="count">${unread}</span>` : ""}${k === "tareas" && tdue ? `<span class="count">${tdue}</span>` : ""}</button>${k === "embudo" && navOn(k) ? subPipes() : ""}`).join(""))).join("")}</nav>
       <div class="side-user"><button class="acc-btn" id="myAcc" title="Mi cuenta: cambiar contraseña"><div class="avatar">${esc((S.me.name || "?")[0].toUpperCase())}</div>
         <div class="who"><b>${esc(S.me.name || S.user.email)}</b><small>${S.me.role === "admin" ? "Administradora" : "Asesor"}</small></div></button>
         <button class="iconbtn" id="soundBtn" title="${soundOn() ? "Sonido de mensajes nuevos: activado" : "Sonido de mensajes nuevos: desactivado"}" aria-label="Sonido de mensajes nuevos">${icon(soundOn() ? "sonido" : "mudo")}</button>
@@ -504,24 +519,26 @@ function renderShell() {
     </aside>
     <main class="main">
       <div class="topbar-mobile"><button class="iconbtn" id="menuBtn" aria-label="Menú">${icon("menu")}</button>${dcdMode() && !dcdCfg().logo ? `<img class="dcd-word-sm" src="logo-dcd-texto.png" alt="Días con Dios">` : `<img class="brand-logo sm" src="${esc(brandLogo())}" alt=""><b class="brand-name">${esc(brandName())}</b>`}</div>
-      ${pushBanner()}${waAlert()}${dcdMode() && isAdmin() ? `<div class="banner"><span>🙏 Modo Días con Dios. <a href="#asesora" id="dcdGo">Cambiar modo</a></span></div>` : ""}${!anyChannel() ? `<div class="banner"><span>Aún no hay canales conectados: los mensajes se abren en tu WhatsApp y los registras aquí. ${isAdmin() ? '<a href="#canales">Conectar canales</a>' : ""}</span></div>` : ""}
+      ${pushBanner()}${waAlert()}${!anyChannel() ? `<div class="banner"><span>Aún no hay canales conectados: los mensajes se abren en tu WhatsApp y los registras aquí. ${isAdmin() ? '<a href="#canales">Conectar canales</a>' : ""}</span></div>` : ""}
       <div class="view" id="view"></div>
     </main></div>`;
   $$("[data-pipego]").forEach(b => b.onclick = () => { $("#side").classList.remove("open"); S.embF = { ...(S.embF || {}), pipe: b.dataset.pipego, seg: "" }; S.embMore = {}; S.embSel && S.embSel.clear(); renderShell(); });
   $$("[data-go]").forEach(b => b.onclick = () => { $("#side").classList.remove("open"); S.hoyOpen = false; if (location.hash.slice(1) === b.dataset.go) renderShell(); else go(b.dataset.go); });
   if ($("#dcdGo")) $("#dcdGo").onclick = () => { S.cfgTab = "agente"; S.cfgSec = "dcd"; };
   $("#logout").onclick = () => fb.logout();
+  $("#sideToggle").onclick = () => { try { localStorage.setItem("crm-side-mini", sideMini() ? "0" : "1"); } catch { } renderShell(); };
+  if ($(".side-mini .side-search")) $(".side-mini .side-search").onclick = () => { try { localStorage.setItem("crm-side-mini", "0"); } catch { } renderShell(); setTimeout(() => $("#gsearch") && $("#gsearch").focus(), 30); };
   $("#pushBtn").onclick = () => S.pushOn ? openPushMenu() : enablePush();
   $("#soundBtn").onclick = () => { const on = !soundOn(); try { localStorage.setItem("crm-sound", on ? "1" : "0"); } catch { } if (on) { unlockAudio(); ding(); } toast(on ? "Sonará cada vez que un cliente escriba" : "Sonido de mensajes desactivado"); renderShell(); };
   if ($("#pushOnB")) $("#pushOnB").onclick = enablePush;
   if ($("#pushX")) $("#pushX").onclick = () => { try { localStorage.setItem("crm-push-dismiss", String(Date.now())); } catch { } renderShell(); };
   initPush();
   $("#myAcc").onclick = () => { $("#side").classList.remove("open"); openAccount(); };
-  $$("[data-grp]").forEach(b => b.onclick = () => { const k = "crm-nav-" + b.dataset.grp; try { localStorage.setItem(k, navClosed(b.dataset.grp) ? "0" : "1"); } catch { } renderShell(); });
+  $$("[data-grp]").forEach(b => b.onclick = () => { const k = "crm-nav2-" + b.dataset.grp; try { localStorage.setItem(k, navClosed(b.dataset.grp) ? "0" : "1"); } catch { } renderShell(); });
   $("#menuBtn").onclick = () => $("#side").classList.toggle("open");
   $("#gsearch").oninput = e => { S.search = e.target.value; if (S.view !== "contactos") go("contactos"); else renderShell(); };
-  const views = { hoy: viewHoy, conv: viewConv, embudo: viewEmbudo, tareas: viewTareas, ajustes: viewAjustes, contactos: viewContactos, cotizaciones: viewCotizaciones,
-    pedidos: viewPedidos, agenda: viewAgenda, reposicion: viewReposicion, metricas: viewMetricas, anuncios: viewAnuncios, captacion: viewCaptacion, carritos: viewCarritos, listas: viewListas, segmentos: viewSegmentos, calificaciones: viewCalificaciones, lineabase: viewLineaBase, ventacruzada: viewVentaCruzada, cartera: viewCartera, oportunidades: viewOportunidades, exportar: viewExportar, productos: viewProductos, plantillas: viewPlantillas, asesora: viewAsesora, canales: viewCanales, integraciones: viewIntegraciones, conectores: viewConectores, apps: viewApps, formularios: viewFormularios, automatizaciones: viewAutomatizaciones, campanas: viewCampanas, promociones: viewPromociones, equipo: viewEquipo, importar: viewImportar };
+  const views = { inicio: viewInicio, hoy: viewHoy, conv: viewConv, embudo: viewEmbudo, tareas: viewTareas, ajustes: viewAjustes, contactos: viewContactos, cotizaciones: viewCotizaciones,
+    tienda: viewTienda, facturacion: viewFacturacion, respuestas: viewRespuestas, pedidos: viewPedidos, agenda: viewAgenda, reposicion: viewReposicion, metricas: viewMetricas, anuncios: viewAnuncios, captacion: viewCaptacion, carritos: viewCarritos, listas: viewListas, segmentos: viewSegmentos, calificaciones: viewCalificaciones, lineabase: viewLineaBase, ventacruzada: viewVentaCruzada, cartera: viewCartera, oportunidades: viewOportunidades, exportar: viewExportar, productos: viewProductos, plantillas: viewPlantillas, asesora: viewAsesora, canales: viewCanales, integraciones: viewIntegraciones, conectores: viewConectores, apps: viewApps, formularios: viewFormularios, automatizaciones: viewAutomatizaciones, campanas: viewCampanas, promociones: viewPromociones, equipo: viewEquipo, importar: viewImportar };
   (views[S.view] || viewHoy)($("#view"));
   hydrateMedia($("#view")); // fotos y audios de los clientes (Hoy, Conversaciones)
   $(".view").scrollTop = keepScroll;
@@ -560,6 +577,7 @@ const probCls = p => (p >= 70 ? "hi" : p >= 40 ? "mid" : "lo");
 const SENT_ICON = { Positivo: "🙂", Neutral: "😐", Negativo: "🙁" };
 // Tarjeta con el análisis de la IA (contacts.ai, lo deja la función copiloto)
 function aiInsight(c, wide) {
+  return ""; // Era el análisis de ventas (probabilidad de compra) de Casa Dorada
   const a = c.ai, busy = S.cpBusy === "an:" + c.id;
   if (!a) return `<div class="aicard empty${wide ? " wide" : ""}"><div class="aic-h">${icon("asesora")}<b>Análisis con IA</b></div>
     <p class="muted">${busy ? "Analizando la conversación…" : c.lastInboundAt ? "Se analiza solo en unos minutos." : "Se analiza solo cuando el cliente escriba."}</p>
@@ -685,7 +703,7 @@ function actionText(a = {}) {
 }
 function viewAutomatizaciones(el) {
   const adm = isAdmin(), list = (S.automations || []).slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-  el.innerHTML = `<div class="page"><div class="page-head"><h1>Automatizaciones</h1><span class="sub">Cuando pasa algo, House Chat hace el trabajo repetitivo por ti.</span><span class="spacer"></span>
+  el.innerHTML = `<div class="page"><div class="page-head"><h1>Automatizaciones</h1><span class="sub">Cuando pasa algo, el CRM hace el trabajo repetitivo por ti.</span><span class="spacer"></span>
       ${adm ? '<button class="btn primary" id="newRule">+ Nueva automatización</button>' : ""}</div>
     ${list.length ? `<div class="rules">${list.map(r => `<div class="rule ${r.on ? "" : "off"}" data-r="${r.id}">
         <div class="rule-h"><b>${esc(r.name || "Sin nombre")}</b><span class="spacer"></span>
@@ -824,7 +842,7 @@ const reachHtml = r => `<b>${r.total}</b> contactos · <span class="ok">${r.now}
 function viewCampanas(el) {
   const adm = isAdmin(), list = S.campaigns || [];
   const st = s => ({ borrador: '<span class="pill">Borrador</span>', enviando: '<span class="pill amber">Enviando de a poco…</span>', pausada: '<span class="pill red">Pausada</span>', enviada: '<span class="pill green">Enviada</span>' }[s] || "");
-  el.innerHTML = `<div class="page"><div class="page-head"><h1>Campañas</h1><span class="sub">Mensajes a un grupo de clientes, con resultados.</span><span class="spacer"></span>
+  el.innerHTML = `<div class="page"><div class="page-head"><h1>Campañas</h1><span class="sub">Mensajes a un grupo de personas de la comunidad, con resultados.</span><span class="spacer"></span>
       ${adm ? '<button class="btn primary" id="newCamp">+ Nueva campaña</button>' : ""}</div>
     ${dcdMode() && adm ? (() => { const ap = dcdCfg().autoPlan || {}, comm = S.allContacts.filter(c => isDcdExcel(c) && !c.optOut && !c.archived).length;
       return `<div class="card" style="padding:16px 18px;margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-left:4px solid var(--dcd)">
@@ -917,7 +935,7 @@ function openCampaign(id, preset, init) {
 }
 
 // ======================= Formularios de captura =======================
-const FORM_BASE = [["name", "Nombre"], ["phone", "Celular / WhatsApp"], ["email", "Correo"], ["company", "Hotel / empresa"], ["city", "Ciudad"]];
+const FORM_BASE = [["name", "Nombre"], ["phone", "Celular / WhatsApp"], ["email", "Correo"], ["company", "Iglesia u organización"], ["city", "Ciudad"]];
 const formUrl = f => `${location.origin}/f.html?id=${f.id}`;
 const formEmbed = f => `<iframe src="${formUrl(f)}&embed=1" id="hc-${f.id}" style="width:100%;max-width:560px;border:0;height:640px" title="${(f.title || f.name || "Formulario").replace(/"/g, "")}"></iframe>\n<script>addEventListener("message",function(e){if(e.data&&e.data.houseChatForm==="${f.id}")document.getElementById("hc-${f.id}").style.height=e.data.height+"px"})<\/script>`;
 function viewFormularios(el) {
@@ -942,7 +960,7 @@ function openForm(id) {
   const base = id ? byId(S.forms, id) : null;
   const f = base ? JSON.parse(JSON.stringify(base)) : { name: "", title: "Cotiza tu dotación", intro: "Déjanos tus datos y un asesor te escribe por WhatsApp.", button: "Quiero que me contacten",
     thanks: "¡Gracias! Te escribimos muy pronto por WhatsApp.", color: "#0f7a4c", segment: "Hoteles", pipeline: "ventas", stage: "Nuevo", owner: "rotar", tags: ["Formulario"], on: true,
-    fields: [{ key: "name", label: "Nombre", required: true }, { key: "phone", label: "Celular / WhatsApp", required: true }, { key: "company", label: "Hotel / empresa" }, { key: "city", label: "Ciudad" },
+    fields: [{ key: "name", label: "Nombre", required: true }, { key: "phone", label: "Celular / WhatsApp", required: true }, { key: "company", label: "Iglesia u organización" }, { key: "city", label: "Ciudad" },
       { key: "q1", label: "¿Qué necesitas?", type: "textarea" }] };
   const m = $("#modal"), team = S.team.filter(u => u.active !== false).map(u => u.name);
   const draw = () => {
@@ -1024,24 +1042,17 @@ function viewIntegraciones(el) {
   const ai = S.ai || {}, autos = (S.automations || []).filter(a => a.on).length, forms = (S.forms || []).filter(f => f.on !== false).length;
   const groups = [
     ["Canales de mensajería", "Todos llegan a una sola bandeja de Conversaciones.", ["whatsapp", "instagram", "messenger", "telegram", "web"].map(chTile)],
-    ["Inteligencia artificial", "Atención automática las 24 horas.", [{ href: "#asesora", name: "Asesora virtual", icon: "asesora", color: "#7c4dff", desc: `${ai.name || "Sofía"} · ${({ haiku: "Haiku 5.5", sonnet: "Sonnet 5.5", opus: "Opus 5.5" })[ai.model || "haiku"]} · ${(S.knowledge || []).length} ${(S.knowledge || []).length === 1 ? "artículo" : "artículos"} de conocimiento`, state: ai.enabled ? "on" : "" },
+    ["Inteligencia artificial", "Atención automática las 24 horas.", [{ href: "#asesora", name: "Asistente virtual", icon: "asesora", color: "#8a6a35", desc: `${ai.name || "Sofía"} · ${({ haiku: "Haiku 5.5", sonnet: "Sonnet 5.5", opus: "Opus 5.5" })[ai.model || "haiku"]} · ${(S.knowledge || []).length} ${(S.knowledge || []).length === 1 ? "artículo" : "artículos"} de conocimiento`, state: ai.enabled ? "on" : "" },
       { href: "#apps", id: "app-elevenlabs", name: "ElevenLabs", svg: APP_ICONS.elevenlabs, color: APP_COLORS.elevenlabs, desc: (S.voz || {}).on ? "Voz: " + (((S.voz.voices || []).find(x => x.id === S.voz.voiceId) || {}).name || "elegida") : "Voz natural para tu agente", state: (S.voz || {}).on ? "on" : "" }]],
-    ["Captura y automatización", "Consigue clientes y ahorra trabajo repetitivo.", [
-      { href: "#formularios", name: "Formularios", icon: "formularios", color: "#0ea5a4", desc: forms ? `${forms} ${forms === 1 ? "formulario activo" : "formularios activos"}` : "Para tu web, Instagram o un QR", state: forms ? "on" : "" },
-      { href: "#automatizaciones", name: "Automatizaciones", icon: "automatizaciones", color: "#f59e0b", desc: autos ? `${autos} ${autos === 1 ? "regla activa" : "reglas activas"}` : "Cuando pasa algo, House Chat actúa", state: autos ? "on" : "" },
-      { href: "#campanas", name: "Campañas", icon: "campanas", color: "#ef4444", desc: (S.campaigns || []).length ? `${(S.campaigns || []).length} ${(S.campaigns || []).length === 1 ? "campaña" : "campañas"} · mensajes por segmento` : "Mensajes a un grupo de clientes", state: (S.campaigns || []).length ? "on" : "" }]],
-    ["Aplicaciones", "Tu tienda en línea, tu facturación y la voz de tu agente.", [
-      { href: "#apps", id: "app-shopify", name: "Shopify", svg: APP_ICONS.shopify, color: APP_COLORS.shopify, desc: (S.apps || {}).shopify && S.apps.shopify.on ? `${S.apps.shopify.shop} · ${S.apps.shopify.orders || 0} pedidos` : "Pedidos, clientes, carritos y productos", state: (S.apps || {}).shopify && S.apps.shopify.on ? "on" : "" },
-      { href: "#apps", id: "app-mastershop", name: "Mastershop", svg: APP_ICONS.mastershop, color: APP_COLORS.mastershop, desc: "Pedidos de dropshipping a través de Shopify", state: (S.apps || {}).mastershop && S.apps.mastershop.on ? ((S.apps.shopify || {}).on ? "on" : "warn") : "" },
-      { href: "#apps", id: "app-siigo", name: "Siigo", svg: APP_ICONS.siigo, color: APP_COLORS.siigo, desc: (S.apps || {}).siigo && S.apps.siigo.on ? "Facturación desde cada pedido" : "Facturación electrónica y clientes", state: (S.apps || {}).siigo && S.apps.siigo.on ? "on" : "" }]],
-    ["Conectores", "Une House Chat con otras herramientas.", [
-      { href: "#conectores", name: "Webhooks", icon: "integraciones", color: "#334155", desc: "Avisa a tu tienda, ERP o Google Sheets", state: "" },
-      { href: "#conectores", name: "API: conectar otros programas", icon: "integraciones", color: "#1f3a5f", desc: "Para que otros agentes o programas lean y creen contactos", state: "" },
-      { href: "#conectores", name: "Zapier · Make · n8n", icon: "integraciones", color: "#ff4f00", desc: "Más de 5.000 apps mediante webhooks", state: "" }]],
+    ["Automatización", "Ahorra trabajo repetitivo.", [
+      { href: "#automatizaciones", name: "Automatizaciones", icon: "automatizaciones", color: "#a8834a", desc: autos ? `${autos} ${autos === 1 ? "regla activa" : "reglas activas"}` : "Cuando pasa algo, el CRM actúa", state: autos ? "on" : "" },
+      { href: "#campanas", name: "Campañas", icon: "campanas", color: "#6f5a3a", desc: (S.campaigns || []).length ? `${(S.campaigns || []).length} ${(S.campaigns || []).length === 1 ? "campaña" : "campañas"} · mensajes por segmento` : "Mensajes a un grupo de personas", state: (S.campaigns || []).length ? "on" : "" }]],
+    ["Conectar otros programas", "Para que otros agentes o programas se conecten a tu CRM.", [
+      { href: "#conectores", name: "API: conectar otros programas", icon: "integraciones", color: "#1f3a5f", desc: "Genera la clave para que otros agentes o programas lean y creen contactos", state: "" }]],
   ];
   const total = groups.reduce((n, g) => n + g[2].length, 0), conn = groups.reduce((n, g) => n + g[2].filter(t => t.state === "on").length, 0);
   el.innerHTML = `<div class="page">
-    <div class="page-head"><div><h1>Integraciones</h1><span class="sub">Canales, inteligencia artificial, automatización, aplicaciones y conectores, en un solo lugar.</span></div>
+    <div class="page-head"><div><h1>Integraciones</h1><span class="sub">Canales de mensajes, asistente virtual y automatizaciones, en un solo lugar.</span></div>
       <span class="spacer"></span><div class="hub-sum"><b>${conn}</b> de ${total} activas</div></div>
     ${groups.map(([t, d, tiles]) => `<section class="hub-g"><div class="hub-gh"><h2>${t}</h2><span>${d}</span></div><div class="itiles">${tiles.filter(x => !(dcdMode() && /^app-(shopify|mastershop|siigo)$/.test(x.id || ""))).map(tile).join("")}</div></section>`).join("")}
     ${adm ? "" : '<p class="muted" style="font-size:12.5px">Solo la administradora puede cambiar las integraciones.</p>'}</div>`;
@@ -1107,7 +1118,7 @@ function viewApps(el) {
   const A = S.apps || {}, adm = isAdmin(), sh = A.shopify || {}, sg = A.siigo || {}, ms = A.mastershop || {};
   const hookUrl = `${location.origin}/api/shopify`;
   const head = (k, name, sub, on) => `<div class="chcard-h"><span class="itile-ic sm" style="--ic:${APP_COLORS[k]}">${APP_ICONS[k]}</span><div><b>${name}</b><small>${sub}</small></div><span class="pill ${on ? "green" : ""}">${on ? "Conectado" : "Sin conectar"}</span></div>`;
-  el.innerHTML = `<div class="page">${crumb("Aplicaciones")}<div class="page-head"><div><h1>Aplicaciones</h1><span class="sub">Tu tienda en línea, tu facturación y la voz de tu agente, unidas a House Chat.</span></div></div>
+  el.innerHTML = `<div class="page">${crumb("Aplicaciones")}<div class="page-head"><div><h1>Aplicaciones</h1><span class="sub">Tu tienda en línea, tu facturación y la voz de tu agente, unidas al CRM.</span></div></div>
     <div class="chgrid apps">
     <section class="chcard" id="app-shopify" ${dcdMode() ? 'style="display:none"' : ""}>${head("shopify", "Shopify", "Pedidos, clientes, carritos abandonados y productos", sh.on)}
       ${sh.on ? `<div class="app-k"><div><b>${sh.orders || 0}</b>pedidos recibidos</div><div><b>${sh.products || 0}</b>productos importados</div><div><b>${sh.lastAt ? ago(sh.lastAt) : "—"}</b>último pedido</div></div>
@@ -1122,7 +1133,7 @@ function viewApps(el) {
           <li>En Shopify ve a <b>Configuración › Notificaciones › Webhooks</b> y pulsa <b>Crear webhook</b> una vez por evento: <i>Creación de pedido</i>, <i>Pago de pedido</i>, <i>Actualización de pedido</i>, <i>Creación de cliente</i> y <i>Creación de pago (checkout)</i>. Opcional, para que el stock se actualice al instante (si no, se actualiza solo cada hora): <i>Creación de producto</i>, <i>Actualización de producto</i> y <i>Eliminación de producto</i>. Formato <b>JSON</b> y esta URL:<div class="codebox"><code class="sel">${esc(hookUrl)}</code><button class="btn sm" type="button" data-copy="${esc(hookUrl)}">Copiar</button></div></li>
           <li>Debajo de la lista, Shopify muestra "Tus webhooks se firmarán con…": copia esa clave y pégala aquí.</li>
           <li>Productos: cuando la tienda esté conectada, toca <b>Importar productos</b>. Se leen del catálogo público de tu tienda; cada medida o talla con precio distinto queda como un producto.</li>
-          <li><b>Descuentos y códigos</b> (acceso de Admin): entra a <b>dev.shopify.com</b> con la cuenta dueña de la tienda › <b>Crear app</b> (ponle "House Chat") › en la versión de la app, en los permisos de la <b>Admin API</b>, agrega <code>read_discounts</code>, <code>read_products</code>, <code>read_inventory</code> (stock exacto) y <code>read_orders</code> (carritos abandonados) › <b>Publicar</b> la versión › <b>Instalar</b> la app en tu tienda › en <b>Configuración</b> de la app copia el <b>Client ID</b> y el <b>Client secret</b> y pégalos aquí. House Chat renueva el acceso solo.</li></ol>
+          <li><b>Descuentos y códigos</b> (acceso de Admin): entra a <b>dev.shopify.com</b> con la cuenta dueña de la tienda › <b>Crear app</b> (ponle "El CRM") › en la versión de la app, en los permisos de la <b>Admin API</b>, agrega <code>read_discounts</code>, <code>read_products</code>, <code>read_inventory</code> (stock exacto) y <code>read_orders</code> (carritos abandonados) › <b>Publicar</b> la versión › <b>Instalar</b> la app en tu tienda › en <b>Configuración</b> de la app copia el <b>Client ID</b> y el <b>Client secret</b> y pégalos aquí. El CRM renueva el acceso solo.</li></ol>
         <form id="shf" class="chform"><div class="grid2"><div><label class="lb" for="shs">Dominio de la tienda</label><input class="in" id="shs" placeholder="casadorada.myshopify.com" value="${esc(sh.shop || "")}" required></div>
           <div><label class="lb" for="shk">Clave de firma de webhooks</label><input class="in" id="shk" placeholder="${sh.on ? "Guardada · escribe para cambiarla" : "Pega la clave"}" autocomplete="off"></div>
           <div><label class="lb" for="shci">Client ID (para descuentos)</label><input class="in" id="shci" placeholder="${sh.hasToken ? "Guardado · escribe para cambiarlo" : "Opcional"}" autocomplete="off"></div>
@@ -1154,9 +1165,9 @@ function viewApps(el) {
           <div class="chrow"><button class="btn primary">${sg.on ? "Guardar y probar" : "Conectar Siigo"}</button>${sg.on ? '<span class="spacer"></span><button class="btn danger" type="button" data-appoff="siigo">Desconectar</button>' : ""}</div></form></details>` : ""}
     </section>
     <section class="chcard" id="app-mastershop" ${dcdMode() ? 'style="display:none"' : ""}>${head("mastershop", "Mastershop", "Dropshipping y logística", ms.on && sh.on)}
-      <p>Mastershop no publica una API abierta: sincroniza sus pedidos con tu tienda <b>Shopify</b>, y por ahí llegan a House Chat.</p>
+      <p>Mastershop no publica una API abierta: sincroniza sus pedidos con tu tienda <b>Shopify</b>, y por ahí llegan al CRM.</p>
       <ul class="app-what"><li>Conecta <b>Shopify</b> arriba y activa aquí Mastershop.</li><li>Los pedidos que Mastershop crea o actualiza en Shopify llegan a <b>Pedidos</b> con su cliente, y aparecen marcados como de Shopify.</li>
-        <li>¿Vendes con Mastershop sin Shopify? Pide a Mastershop un webhook de pedidos y conéctalo a la <a href="#conectores">API de House Chat</a> (por ejemplo, con Zapier o Make).</li></ul>
+        <li>¿Vendes con Mastershop sin Shopify? Pide a Mastershop un webhook de pedidos y conéctalo a la <a href="#conectores">API del CRM</a> (por ejemplo, con Zapier o Make).</li></ul>
       ${adm ? `<label class="switch sm"><input type="checkbox" id="msOn" ${ms.on ? "checked" : ""}> <span>Uso Mastershop con mi tienda Shopify</span></label>${ms.on && !sh.on ? '<p class="errc" style="font-size:12.5px;margin:6px 0 0">Falta conectar Shopify para recibir los pedidos.</p>' : ""}` : ""}
     </section>
     <section class="chcard" id="app-elevenlabs">${head("elevenlabs", "ElevenLabs", "Voz de la tienda: una voz natural para tu agente", !!(S.voz || {}).on)}${vozBlock(true)}</section></div></div>`;
@@ -1191,10 +1202,10 @@ function viewConectores(el) {
   }
   const ev = (I && I.events) || {};
   const ok = st => /^2\d\d$/.test(String(st));
-  el.innerHTML = `<div class="page">${crumb("Conectar otros programas (API)")}<div class="page-head"><div><h1>Conectar otros programas (API)</h1><span class="sub">Conecta House Chat con tu tienda, tu ERP, Zapier, Make o n8n.</span></div></div>
+  el.innerHTML = `<div class="page">${crumb("Conectar otros programas (API)")}<div class="page-head"><div><h1>Conectar otros programas (API)</h1><span class="sub">Conecta el CRM con tu tienda, tu ERP, Zapier, Make o n8n.</span></div></div>
     ${!I ? '<div class="empty">Cargando…</div>' : I.error ? `<div class="card" style="padding:14px 16px"><b>No se pudo cargar.</b><p class="muted" style="margin:6px 0 0">${esc(I.error)}. Si aún no publicas las funciones nuevas, en Cloud Shell: <code>firebase deploy --only functions</code></p></div>` : `
     <div class="chgrid">
-      <section class="chcard"><div class="chcard-h">${icon("integraciones")}<div><b>Webhooks: avisar a otros sistemas</b><small>House Chat envía un POST con JSON cuando pasa algo</small></div></div>
+      <section class="chcard"><div class="chcard-h">${icon("integraciones")}<div><b>Webhooks: avisar a otros sistemas</b><small>El CRM envía un POST con JSON cuando pasa algo</small></div></div>
         ${(I.webhooks || []).map(h => `<div class="hook"><div class="hook-u mono">${esc(h.url)}</div><div class="hook-e">${h.events.map(e => `<span class="tag k-gray">${esc(ev[e] || e)}</span>`).join("")}</div>
           <div class="hook-s muted">${h.lastAt ? `Último envío ${whenLabel(h.lastAt)}: <span class="${ok(h.lastStatus) ? "okc" : "errc"}">${esc(h.lastStatus)}</span>` : "Sin envíos todavía"} · firma: <code class="sel" title="Clave para verificar X-HouseChat-Signature">${esc(h.secret)}</code></div>
           <div class="chrow"><button class="btn sm" data-test="${h.id}">Enviar prueba</button><button class="btn sm danger" data-delh="${h.id}">Eliminar</button></div></div>`).join("") || '<p class="muted">Aún no hay webhooks.</p>'}
@@ -1226,7 +1237,7 @@ curl -X POST ${esc(base)}/orders -H "Authorization: Bearer TU_CLAVE" \
 # Ver el catálogo
 curl ${esc(base)}/products -H "Authorization: Bearer TU_CLAVE"</code></pre></details></section>
     </div>
-    <p class="muted" style="font-size:12.5px;margin-top:14px">Con Zapier, Make o n8n puedes unir House Chat con Shopify, WooCommerce, Google Sheets, Siigo, Alegra, Gmail y cientos de apps más: usa los webhooks para que House Chat les avise, y la API para que ellos le escriban a House Chat.</p>`}
+    <p class="muted" style="font-size:12.5px;margin-top:14px">Con Zapier, Make o n8n puedes unir el CRM con Shopify, WooCommerce, Google Sheets, Siigo, Alegra, Gmail y cientos de apps más: usa los webhooks para que el CRM les avise, y la API para que ellos le escriban al CRM.</p>`}
   </div>`;
   const refresh = r => { S.integ = { ...S.integ, ...r }; renderShell(); };
   if ($("#hookf")) $("#hookf").onsubmit = async e => {
@@ -1294,7 +1305,8 @@ function waApiPanel(ch, adm, hook) {
       <div class="chrow" style="align-items:center;gap:14px;flex-wrap:wrap"><img id="waFotoImg" src="${esc((S.waFoto || {}).foto || "")}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--soft);border:1px solid var(--line)${(S.waFoto || {}).foto ? "" : ";visibility:hidden"}">
         ${(ch.waLines || []).length ? `<select class="in" id="waFotoLn" style="max-width:220px"><option value="">Número principal</option>${ch.waLines.map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("")}</select>` : ""}
         <label class="btn">Subir foto<input type="file" id="waFotoF" accept="image/jpeg,image/png" hidden></label><button class="btn" type="button" id="waFotoDcd">Usar el logo de Días con Dios</button></div>
-      <small class="muted" style="display:block;margin-top:6px">La ven todas las personas a las que les escribes desde este número, en la app de WhatsApp y en WhatsApp Web. Se recorta en círculo; usa una imagen cuadrada. Puede tardar unos minutos en verse.</small></div>` : ""}
+      <small class="muted" style="display:block;margin-top:6px">La ven todas las personas a las que les escribes desde este número, en la app de WhatsApp y en WhatsApp Web. Se recorta en círculo; usa una imagen cuadrada. Puede tardar unos minutos en verse.</small></div>
+    <div class="wp-photo"><p class="eyebrow wp-eb">Perfil del negocio en WhatsApp</p>${waProfileForm()}</div>` : ""}
     <details class="wp-how"><summary>Varias líneas de WhatsApp</summary>
       <div class="lines">${(ch.waLines || []).map((l, i) => `<div class="line-i"><span class="ln-n">${esc(l.name)}</span><span class="mono muted">${esc(l.number || "")}</span><span class="muted">${l.owner ? "→ " + esc(l.owner) : "sin responsable fijo"}</span>${adm ? `<button class="link" data-rmline="${i}">Quitar</button>` : ""}</div>`).join("")
         || '<p class="muted" style="margin:4px 0">Solo usas el número principal. Agrega otra línea si tienes más números en la misma cuenta de WhatsApp Business.</p>'}
@@ -1374,13 +1386,19 @@ function viewCanales(el) {
         S.waFoto = r && r.foto ? r : { foto: data }; toast("Foto de WhatsApp cambiada. Puede tardar unos minutos en verse."); renderShell(); }
       catch (er) { toast(errMsg(er)); } };
     img.onerror = () => toast("No se pudo leer esa imagen"); img.src = src; };
+  if ($("#wpf")) $("#wpf").onsubmit = async e => {
+    e.preventDefault(); const b = $("#wpfok"); b.disabled = true; b.textContent = "Guardando en WhatsApp…";
+    const datos = { about: $("#wpAbout").value, description: $("#wpDesc").value, address: $("#wpAddr").value, email: $("#wpMail").value, vertical: $("#wpVert").value, websites: [$("#wpWeb1").value.trim(), $("#wpWeb2").value.trim()].filter(Boolean) };
+    try { const r = await fb.call("fotoWhatsApp", { accion: "perfil", datos, linea: ($("#waFotoLn") || {}).value || "" }); S.waFoto = { ...(S.waFoto || {}), ...r }; toast("Perfil de WhatsApp actualizado"); renderShell(); }
+    catch (er) { toast(errMsg(er)); } finally { b.disabled = false; b.textContent = "Guardar perfil"; }
+  };
   if ($("#waFotoF")) $("#waFotoF").onchange = e => { const f = e.target.files[0]; if (f) subirFoto(URL.createObjectURL(f)); };
   if ($("#waFotoDcd")) $("#waFotoDcd").onclick = () => subirFoto("logo-dcd-perfil.jpg");
   if ($("#waCheck")) $("#waCheck").onclick = async e => { const b = e.currentTarget; b.disabled = true; b.textContent = "Comprobando…";
     try { const r = await fb.call("waStatus", {}); toast(r.meta === "ok" ? "Conexión con Meta confirmada" : "Meta reportó un problema: revisa los detalles"); }
     catch (er) { toast("No se pudo comprobar: " + errMsg(er)); } finally { b.disabled = false; b.textContent = "Comprobar acceso a Meta"; } };
   $$("[data-qr]", el).forEach(b => b.onclick = async () => {
-    if (b.dataset.qr === "desvincular" && !await ask("¿Desvincular WhatsApp? Los mensajes dejarán de entrar a House Chat hasta que vuelvas a escanear el código.", "Desvincular")) return;
+    if (b.dataset.qr === "desvincular" && !await ask("¿Desvincular WhatsApp? Los mensajes dejarán de entrar al CRM hasta que vuelvas a escanear el código.", "Desvincular")) return;
     b.disabled = true;
     try { await fb.set("waqr/cmd", { action: b.dataset.qr, at: Date.now(), by: S.me.name || "" }); toast(b.dataset.qr === "vincular" ? "Generando el código QR…" : "Listo"); }
     catch (er) { b.disabled = false; toast("No se pudo: " + errMsg(er)); }
@@ -1500,9 +1518,9 @@ Vale y Juli`;
 const dcdName = () => ((S.ai || {}).dcd || {}).name || "Vale y Juli · asistente";
 function viewAsesora(el) {
   const a = S.ai || {}, adm = isAdmin(), dis = adm ? "" : "disabled";
-  const TABS = [["agente", "Agente"], ["pagos", "Medios de pago"], ["politicas", "Políticas de la tienda"], ["sedes", "Sedes"], ["empresa", "Datos de la empresa"], ["comprobantes", "Comprobantes de pago"], ["voz", "Voz de la tienda"]];
-  const SECS = [["agente", "Tu agente"], ["dcd", "Días con Dios"], ["atencion", "Atención y seguimiento"], ["entrega", "Entrega"], ["descuentos", "Descuentos y margen"], ["permisos", "Permisos de contacto"], ["prueba", "Números de prueba"]];
-  const tab = S.cfgTab || "agente", sec = S.cfgSec || "agente";
+  const TABS = [["agente", "Agente"], ["voz", "Voz del agente"]];
+  const SECS = [["agente", "Tu agente"], ["dcd", "Días con Dios"], ["atencion", "Atención y seguimiento"], ["permisos", "Permisos de contacto"], ["prueba", "Números de prueba"]];
+  const tab = TABS.some(([k]) => k === S.cfgTab) ? S.cfgTab : "agente", sec = SECS.some(([k]) => k === S.cfgSec) ? S.cfgSec : "agente";
   const save = (patch, msg = "Guardado") => fb.set("settings/asesora", { ...patch, empresa: EMPRESA, ...stamp() }).then(() => toast(msg)).catch(er => toast("No se pudo guardar: " + errMsg(er)));
   const card = (t, sub, body, btn = true) => `<form class="card cfg-card" id="cfgf"><h2>${t}</h2><p class="muted cfg-sub">${sub}</p>${body}${adm && btn ? '<div class="chrow" style="margin-top:16px"><button class="btn primary">Guardar</button></div>' : ""}${adm ? "" : '<p class="muted">Solo la administradora puede cambiar esta configuración.</p>'}</form>`;
   const field = (id, label, help, input, top) => `<div class="cfg-f"><label class="lb" for="${id}">${label}</label>${help && top ? `<small class="muted">${help}</small>` : ""}${input}${help && !top ? `<small class="muted">${help}</small>` : ""}</div>`;
@@ -1515,25 +1533,18 @@ function viewAsesora(el) {
         `<label class="switch" style="margin-bottom:14px"><input type="checkbox" id="aen" ${a.enabled ? "checked" : ""} ${dis}> <span>Responder automáticamente los mensajes de todos los canales, las 24 horas</span></label>
         ${field("anm", "Nombre del agente", "Cómo se presenta en WhatsApp.", `<input class="in" id="anm" value="${esc(a.name || "Sofía")}" ${dis}>`)}
         ${field("aton", "Tono", "", `<input class="in" id="aton" value="${esc(a.tone || "cercano, amigable")}" placeholder="cercano, amigable" ${dis}>`)}
-        ${(() => { const t = a.mode === "dcd" ? "dcd" : S.ainTab || "cd";
+        ${(() => { const t = "dcd";
           return field("ain", "Instrucciones para atender", "Lo que el agente tiene que saber para atender como lo harías tú. Lo lee completo en cada conversación. Escribe un tema por párrafo, con una línea en blanco entre uno y otro.",
-          `<div class="seg" style="margin:6px 0 8px;justify-self:start;width:fit-content;${a.mode === "dcd" ? "display:none" : ""}"><button type="button" data-ain="cd" class="${t === "cd" ? "on" : ""}">Casa Dorada</button><button type="button" data-ain="dcd" class="${t === "dcd" ? "on" : ""}">Días con Dios</button></div>
-          <textarea class="in cfg-big" id="ain" rows="14" ${dis} style="${t === "cd" ? "" : "display:none"}" placeholder="Cómo se vende en Casa Dorada: primero entiendo qué necesita la persona…">${esc(a.instructions || "")}</textarea>
+          `<textarea class="in cfg-big" id="ain" rows="14" ${dis} style="display:none">${esc(a.instructions || "")}</textarea>
           <textarea class="in cfg-big" id="ain2" rows="14" ${dis} style="${t === "dcd" ? "" : "display:none"}">${esc((a.dcd || {}).instructions || DCD_DEFAULT)}</textarea>
-          <small class="muted" id="ainNote">${t === "dcd" ? "Se usan con los chats de Días con Dios (y con todos cuando el modo Días con Dios está activo). El nombre, el logo y los colores están en la sección Días con Dios." : "Se usan con los chats de Casa Dorada."}</small>`, true); })()}
+          <small class="muted" id="ainNote">El nombre, el logo y los colores están en la sección Días con Dios.</small>`, true); })()}
         ${field("amd", "Modelo de IA", "", `<select class="in" id="amd" ${dis}>${[["haiku", "Haiku 5.5 · rápido y económico (recomendado)"], ["sonnet", "Sonnet 5.5 · más inteligente"], ["opus", "Opus 5.5 · el más inteligente"]].map(([k, l]) => `<option value="${k}" ${(a.model || "haiku") === k ? "selected" : ""}>${l}</option>`).join("")}</select>`)}`);
       onSave = () => save({ enabled: $("#aen").checked, name: $("#anm").value.trim() || "Sofía", tone: $("#aton").value.trim(), instructions: $("#ain").value.trim(), model: $("#amd").value,
         dcd: { instructions: $("#ain2").value.trim() } });
-      setTimeout(() => $$("[data-ain]", el).forEach(b => b.onclick = () => { const t = b.dataset.ain; S.ainTab = t;
-        $$("[data-ain]", el).forEach(x => x.classList.toggle("on", x === b)); $("#ain").style.display = t === "cd" ? "" : "none"; $("#ain2").style.display = t === "dcd" ? "" : "none";
-        $("#ainNote").textContent = t === "dcd" ? "Se usan con los chats de Días con Dios (y con todos cuando el modo Días con Dios está activo). El nombre, el logo y los colores están en la sección Días con Dios." : "Se usan con los chats de Casa Dorada."; }));
     } else if (sec === "dcd") {
-      const d = a.dcd || {}, mode = a.mode === "dcd" ? "dcd" : "cd";
-      panel = card("Días con Dios", "Dos formas de hablar del agente: la de Casa Dorada (ventas) y la de Días con Dios (la comunidad de lectura bíblica).",
-        `<label class="lb">Modo del CRM</label>
-        <label class="switch" style="margin:6px 0"><input type="radio" name="amode" value="cd" ${mode === "cd" ? "checked" : ""} ${dis}> <span><b>Casa Dorada</b>: ${esc(a.name || "Sofía")} vende con el catálogo. A los contactos con la etiqueta o el embudo <b>Días con Dios</b> les habla en modo Días con Dios.</span></label>
-        <label class="switch" style="margin:6px 0 14px"><input type="radio" name="amode" value="dcd" ${mode === "dcd" ? "checked" : ""} ${dis}> <span><b>Días con Dios</b>: el agente le habla a todos en modo Días con Dios y se ocultan Shopify, productos, promociones, cotizaciones, pedidos y todo lo de ventas. Nada se borra: al volver a Casa Dorada todo reaparece.</span></label>
-        ${field("dnm", "Nombre del agente en Días con Dios", "Cómo se presenta en WhatsApp.", `<input class="in" id="dnm" value="${esc(d.name || "Vale y Juli · asistente")}" ${dis}>`)}
+      const d = a.dcd || {};
+      panel = card("Días con Dios", "Cómo habla el agente con la comunidad de lectura bíblica.",
+        `        ${field("dnm", "Nombre del agente en Días con Dios", "Cómo se presenta en WhatsApp.", `<input class="in" id="dnm" value="${esc(d.name || "Vale y Juli · asistente")}" ${dis}>`)}
         ${field("din", "Instrucciones de Días con Dios", "Qué es la comunidad, el enlace del plan y cómo acompañar. No vende ni habla de productos. Pasa a una persona los temas personales delicados.",
           `<textarea class="in cfg-big" id="din" rows="16" ${dis}>${esc(d.instructions || DCD_DEFAULT)}</textarea>`, true)}
         <h3 style="margin:22px 0 4px">Imagen y colores</h3><p class="muted" style="margin:0 0 10px">En modo Días con Dios el CRM muestra este logo y este color, y el chat de tu página web cambia su nombre, saludo y color.</p>
@@ -1556,7 +1567,7 @@ function viewAsesora(el) {
             `<select class="in" id="apTp" ${dis}><option value="">Sin plantilla: solo a quienes tienen la ventana abierta</option>${waTpls.map(t => `<option value="${t.id}" ${ap.template && ap.template.name === t.waName ? "selected" : ""}>${esc(t.name)} (${esc(t.waName)})${t.waStatus && t.waStatus !== "APPROVED" ? " · " + esc(t.waStatus) : ""}</option>`).join("")}</select>`)}`; })()}
         <p class="muted" style="margin:6px 0 0">En modo Días con Dios, Conversaciones muestra solo los chats de la comunidad (etiqueta o embudo Días con Dios). Los chats nuevos que lleguen en ese modo quedan en la comunidad.</p>`);
       let logo = d.logo || "";
-      onSave = async () => { const toDcd = ($("[name=amode]:checked", el) || {}).value === "dcd";
+      onSave = async () => { const toDcd = true;
         const pendN = S.contacts.filter(c => (c.tags || []).includes("Plan pendiente") && !c.optOut).length;
         if ($("#apOn").checked && !(d.autoPlan || {}).on && !await ask(`Se enviará el plan, con su nombre, a ${pendN} contactos con la etiqueta «Plan pendiente», de a poco y solo de 8 a. m. a 8 p. m. (unas ${Math.max(1, Math.round(pendN * 67 / 3600))} horas). También a los que reciban esa etiqueta después. ¿Encender el envío automático?`, "Encender")) return;
         return save({ mode: toDcd ? "dcd" : "cd", ...(toDcd && (a.mode !== "dcd" || !a.modeAt) ? { modeAt: Date.now() } : {}),
@@ -1650,7 +1661,7 @@ function viewAsesora(el) {
   } else if (tab === "voz") {
     body = `<div class="card cfg-card"><h2>Voz de la tienda</h2><p class="muted cfg-sub">La voz con la que habla tu agente.</p>${(S.voz || {}).on ? vozBlock(false) : `<p>ElevenLabs todavía no está conectado.</p><a class="btn primary" href="#apps" data-anchor="app-elevenlabs">Conectarlo en Integraciones</a>`}</div>`;
   }
-  el.innerHTML = `<div class="page" style="max-width:1150px"><div class="page-head"><h1>Configuración</h1><span class="spacer"></span><span class="pill ${a.enabled ? "green" : ""}">${esc(a.name || "Sofía")}: ${a.enabled ? "activa" : "apagada"}</span></div>
+  el.innerHTML = `<div class="page" style="max-width:1150px"><div class="page-head"><h1>Asistente virtual</h1><span class="spacer"></span><span class="pill ${a.enabled ? "green" : ""}">${esc(a.name || "Sofía")}: ${a.enabled ? "activa" : "apagada"}</span></div>
     <div class="cfg-tabs" role="tablist">${TABS.map(([k, t]) => `<button role="tab" class="${k === tab ? "on" : ""}" data-tab="${k}">${t}</button>`).join("")}</div>
     <p class="muted" style="margin:12px 0 16px">Gestiona tus conexiones en <a href="#integraciones">Integraciones</a>.</p>${body}</div>`;
   $$("[data-tab]", el).forEach(b => b.onclick = () => { S.cfgTab = b.dataset.tab; S.payEdit = null; renderShell(); });
@@ -1740,8 +1751,9 @@ function tasksFor(c) {
   if (c.nextDate && c.nextDate <= t && !done[safeKey("seguimiento:" + c.nextDate)])
     out.push({ key: safeKey("seguimiento:" + c.nextDate), kind: "seguimiento", rank: 4, title: c.nextAction || "Seguimiento programado",
       sub: c.nextDate < t ? `seguimiento vencido desde ${fmtDate(c.nextDate)}` : "seguimiento para hoy", hint: c.obs ? `Nota: ${c.obs}` : "Tenías programado contactarlo hoy." });
-  return out.sort((a, b) => a.rank - b.rank);
+  return out.filter(x => !SALES_TASKS.has(x.kind)).sort((a, b) => a.rank - b.rank);
 }
+const SALES_TASKS = new Set(["pedido", "cotizacion", "cerrar", "reponer"]);
 function allTasks() {
   const list = [];
   for (const c of S.contacts) { const ts = tasksFor(c); if (ts.length) list.push({ c, task: ts[0], more: ts.length - 1, win: winInfo(c) }); }
@@ -1790,9 +1802,7 @@ function viewHoy(el) {
         <div class="stat"><span>Conversaciones hoy</span><b>${convToday}</b></div>
         <div class="stat"><span>Respondidas por ti</span><b>${mine}</b></div>
         <div class="stat"><span>Por tu equipo</span><b>${team}</b></div>
-        <div class="stat money"><span>Vendido hoy</span><b>${money(closed)}</b><small>${ordersToday.length} ${ordersToday.length === 1 ? "venta" : "ventas"}</small></div>
       </div></header>
-    ${hotStrip()}
     <div class="today ${S.sel && innerWidth <= 860 && S.hoyOpen ? "has-sel" : ""}">
       <div class="today-list">
         <div class="hl-head"><b>Pendientes</b><span class="hl-count">${items.length}</span><span class="spacer"></span>
@@ -1841,8 +1851,6 @@ function renderHoyDetail(el, it) {
     ${aiInsight(c, true)}
     <div class="hd-fields">
       <div class="field"><span class="fl">Qué busca</span><div class="fv inline-edit ${c.looking ? "" : "empty-v"}" id="looking" title="Clic para editar">${esc(c.looking || "Sin registrar · clic para escribir")}</div></div>
-      <div class="field"><span class="fl">Producto elegido</span><div class="fv">${c.chosenProduct ? `${esc(c.chosenProduct.name)} <b class="mono">${money(c.chosenProduct.price)}</b>` : '<span class="empty-v">Ninguno todavía</span>'}
-        <button class="link" id="chooseProd">${c.chosenProduct ? "Cambiar" : "Elegir"}</button></div></div>
     </div>
     <section class="next">
       <div class="next-head"><span class="fl">Siguiente paso</span><span class="win ${win.open ? "open" : "closed"}">${win.open ? '<span class="dot live"></span>' : icon("lock")}${esc(winTxt)}</span></div>
@@ -1872,7 +1880,7 @@ function renderHoyDetail(el, it) {
   if ($("#toOrder")) $("#toOrder").onclick = () => quoteToOrder(task.q);
   if ($("#aiBack")) $("#aiBack").onclick = () => setAi(c, true);
   if ($("#openQuote")) $("#openQuote").onclick = () => openQuote(task.q.id);
-  $("#chooseProd").onclick = () => chooseProduct(c);
+  if ($("#chooseProd")) $("#chooseProd").onclick = () => chooseProduct(c);
   $("#looking").onclick = () => editLooking(c);
   $("#doneTask").onclick = async () => { await fb.update("contacts/" + c.id, { ["done." + task.key]: Date.now(), ...stamp() }); toast("Listo"); };
   $("#snooze").onclick = () => snooze(c);
@@ -1917,7 +1925,7 @@ const stripWa = t => String(t || "").replace(WA_MARK, "$1$3");
 function bubble(m, tail = true, withDate = true) {
   const t = `<span class="bt">${m.ts ? (withDate ? fmtDT(m.ts) : fmtTime(m.ts)) : ""}${m.dir === "out" ? ticks(m.status) : ""}</span>`;
   if (m.dir === "note" && (m.kind === "stage" || m.kind === "task")) return `<div class="evline"><span>${esc(m.text)}</span><small>${m.byName ? esc(m.byName) + " · " : ""}${m.ts ? (withDate ? fmtDT(m.ts) : fmtTime(m.ts)) : ""}</small></div>`;
-  if (m.dir === "note") return `<div class="bubble note"><small class="bw">Nota interna${m.byName ? " · " + esc(m.byName) : ""}</small><span class="btx">${esc(m.text)}</span>${t}</div>`;
+  if (m.dir === "note") return `<div class="bubble note"><small class="bw">Nota interna${m.byName ? " · " + esc(m.byName) : ""}</small><span class="btx">${esc(m.text).replace(/\n[ \t]*\n\s*/g, '<span class="pg"></span>')}</span>${t}</div>`;
   const out = m.dir === "out";
   const who = out ? `<small class="bw${m.ai || isAiName(m.byName) ? " ai" : ""}">${esc(m.byName || "Equipo")}</small>` : "";
   const pic = m.document && /^https:\/\//.test(m.document.url) ? `<a class="bdoc pdf" href="${esc(m.document.url)}" target="_blank" rel="noopener"><span class="pdf-ic">PDF</span><span>${esc(m.document.filename || "Documento")}</span></a>`
@@ -1926,7 +1934,7 @@ function bubble(m, tail = true, withDate = true) {
   let txt = pic && m.media ? String(m.text || "").replace(/^\[(Imagen|Audio|Nota de voz|Video|Documento|Sticker)\]\s*/, "") : m.text;
   if (pic && m.media && txt.trim() === String(m.media.filename || "").trim()) txt = "";
   const rate = out && m.id && (m.ai || isAiName(m.byName)) && txt ? `<span class="rate" aria-label="Calificar la respuesta">${[[1, "👍", "Buena respuesta"], [-1, "👎", "Mala respuesta"]].map(([v, e, l]) => `<button type="button" class="${m.rating && m.rating.v === v ? "on" : ""}" data-rv="${v}" data-mid="${esc(m.id)}" title="${l}" aria-label="${l}">${e}</button>`).join("")}</span>` : "";
-  return `<div class="bubble ${out ? "out" : "in"}${tail ? " tail" : ""}${pic ? " has-img" : ""}">${tail ? who : ""}${pic}${txt ? `<span class="btx">${fmtWa(txt)}</span>` : ""}${t}${rate}${m.status === "failed" ? `<span class="bfail">⚠ No se entregó${m.error ? ": " + esc(failText(m.error)) : ""}</span>` : ""}</div>`;
+  return `<div class="bubble ${out ? "out" : "in"}${tail ? " tail" : ""}${pic ? " has-img" : ""}">${tail ? who : ""}${pic}${txt ? `<span class="btx">${fmtWa(txt).replace(/\n[ \t]*\n\s*/g, '<span class="pg"></span>')}</span>` : ""}${t}${rate}${m.status === "failed" ? `<span class="bfail">⚠ No se entregó${m.error ? ": " + esc(failText(m.error)) : ""}</span>` : ""}</div>`;
 }
 // Motivo de un mensaje no entregado, en palabras simples
 function failText(e) {
@@ -1952,9 +1960,10 @@ function chatHtml(list) {
   }
   return out;
 }
-const avColor = s => { let h = 0; for (const ch of String(s || "")) h = (h * 31 + ch.charCodeAt(0)) % 360; return `--av:hsl(${h} 45% 52%)`; };
+const AV_TONOS = ["#a8834a", "#8c6b3f", "#6f7d5c", "#9a6a55", "#5f6f7a", "#7b6a8f", "#b0905a", "#4f6b62"]; // dorados y tonos tierra, como el logo
+const avColor = s => { let h = 0; for (const ch of String(s || "")) h = (h * 31 + ch.charCodeAt(0)) % 997; return `--av:${AV_TONOS[h % AV_TONOS.length]}`; };
 async function editLooking(c) {
-  const v = await promptText("Qué busca " + contactName(c), c.looking || "", "Ej: sábana para cama de 1.40");
+  const v = await promptText("Qué busca " + contactName(c), c.looking || "", "Ej: acompañamiento en la lectura");
   if (v === null) return;
   await fb.update("contacts/" + c.id, { looking: v, ...stamp() });
 }
@@ -2019,7 +2028,7 @@ function prodCaption(p) {
   const pts = String(p.desc || "").split(/[.;\n•·▫️]+/).map(x => x.trim()).flatMap(x => (x.length > 90 ? x.split(/,\s*/) : [x]))
     .map(x => x.trim().replace(/^[-–*]\s*/, "").replace(/^(y|e|junto a)\s+/i, "")).filter(x => x.length > 2 && x.length <= 90).slice(0, 2).map(x => "• " + x[0].toUpperCase() + x.slice(1));
   const [base, ...rest] = String(p.name || "").split(" · ");
-  const title = base.replace(/\s*[|–-]\s*casa dorada\s*$/i, "").replace(/\s*\|\s*$/, "").replace(/\s{2,}/g, " ").trim();
+  const title = base.replace(/\s*[|–-]\s*(casa dorada|d[ií]as con dios)\s*$/i, "").replace(/\s*\|\s*$/, "").replace(/\s{2,}/g, " ").trim();
   const variant = rest.join(" · ").split(/\s*\/\s*/).map(x => x.trim()).filter(Boolean).join(" · ");
   const L = [`*${title}*`];
   if (variant || p.category) L.push(`_${variant || p.category}_`);
@@ -2041,7 +2050,7 @@ function pickProduct(c) {
       <div class="mb"><input class="in" id="ppq" placeholder="Buscar producto" value="${esc(q)}" autocomplete="off">
         <div class="pp-grid">${list.map(p => `<button class="pp-item" data-pp="${p.id}" ${p.image && p.available !== false ? "" : "disabled"} ${p.available === false ? 'title="Agotado en la tienda"' : ""}>${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : '<span class="pp-noimg">Sin foto</span>'}<b>${esc(p.name)}</b><small class="tabnum">${p.available === false ? '<span class="soldout">Agotado</span>' : money(p.priceRetail)}</small></button>`).join("")
           || '<p class="muted">No hay productos con ese nombre.</p>'}</div>
-        ${S.products.some(p => p.image) ? "" : `<p class="muted">Ningún producto tiene foto todavía. ${isAdmin() ? "Impórtalas desde Shopify en Integraciones › Aplicaciones, o agrega el enlace de la foto en Productos." : ""}</p>`}</div>`;
+        ${S.products.some(p => p.image) ? "" : `<p class="muted">Ningún producto tiene foto todavía. ${isAdmin() ? "Agrégalas en Tienda › Productos." : ""}</p>`}</div>`;
     $("#ppx").onclick = () => m.close();
     if ($("#ppq")) { $("#ppq").oninput = e => { q = e.target.value; draw(); const i = $("#ppq"); i.focus(); i.setSelectionRange(q.length, q.length); }; }
     $$("[data-pp]", m).forEach(b => b.onclick = () => { sel = byId(S.products, b.dataset.pp); draw(); });
@@ -2110,11 +2119,10 @@ function viewConv(el) {
         <div style="flex:1;min-width:0"><b class="ct-name">${esc(contactName(c))}</b><div class="ct-sub tabnum">${chIcon(chOf(c), "inl")} ${CHN[chOf(c)].label}${chOf(c) === "whatsapp" && c.waLine && lines.find(l => l.id === c.waLine) ? " · " + esc(lines.find(l => l.id === c.waLine).name) : ""}${c.phone ? " · " : ""}${esc(c.phone || "")}${c.company ? " · " + esc(c.company) : ""}</div></div>
         ${w.nolimit ? "" : `<span class="pill ${w.open ? "green" : "red"}">${w.open ? "Ventana abierta · cierra " + whenLabel(w.closesAt) : "Ventana cerrada"}</span>`}</div>
       ${aiBar(c)}
-      <details class="aic-mob" ${S.aicOpen ? "open" : ""}><summary>${icon("asesora")}<b>Análisis con IA</b>${c.ai ? `<span class="aiprob ${probCls(c.ai.probabilidad)}">${c.ai.probabilidad}%</span><span class="aic-mob-next">${esc(c.ai.siguiente || "")}</span>` : `<span class="muted">${S.cpBusy === "an:" + c.id ? "analizando…" : "pendiente"}</span>`}</summary>${aiInsight(c)}</details>
       ${(() => { const cut = dcdMode() && !(S.showOld || {})[c.id] ? dcdSince(c) : 0, shown = cut ? S.msgs.filter(m => (m.ts || 0) >= cut) : S.msgs, hid = S.msgs.length - shown.length;
         return `<div class="msgs" id="msgs">${hid ? `<button class="older" id="showOld">Ver ${hid} ${hid === 1 ? "mensaje anterior" : "mensajes anteriores"}</button>` : S.msgsMore && !cut ? '<button class="older" id="older">Cargar mensajes anteriores</button>' : ""}${chatHtml(shown) || '<div class="daychip">Sin mensajes de Días con Dios todavía</div>'}</div>`; })()}
-      <div class="composer"><div class="qr-pop" id="qrPop" hidden></div>
-        ${canSend(c) && w.open ? `<div class="row">${dcdMode() ? "" : `<button class="iconbtn cpic" id="cprod" type="button" aria-label="Enviar foto de un producto" title="Enviar foto de un producto">${icon("foto")}</button>`}<button class="iconbtn" id="cquick" type="button" aria-label="Respuestas rápidas" title="Respuestas rápidas (escribe /)">⚡</button><textarea class="in" id="ctext" rows="1" placeholder="Escribe un mensaje por ${CHN[chOf(c)].label}">${esc(draftOf(c))}</textarea><button class="send" id="csend" aria-label="Enviar" title="Enviar">${icon("send")}</button></div>` : ""}
+      <div class="composer">
+        ${canSend(c) && w.open ? `<div class="row"><button class="iconbtn cpic" id="cprod" type="button" aria-label="Enviar foto de un producto" title="Enviar foto de un producto">${icon("foto")}</button><label class="iconbtn cpic" title="Enviar un archivo (PDF, Word, Excel, foto…)" aria-label="Enviar un archivo">${icon("clip")}<input type="file" id="cfile" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/jpeg,image/png"></label><button class="iconbtn cpic" id="cquick" type="button" aria-label="Respuestas rápidas" title="Respuestas rápidas (o escribe / )">${icon("rapida")}</button><div class="qr-pop" id="qrpop" hidden></div><textarea class="in" id="ctext" rows="1" placeholder="Escribe un mensaje por ${CHN[chOf(c)].label}">${esc(draftOf(c))}</textarea><button class="send" id="csend" aria-label="Enviar" title="Enviar">${icon("send")}</button></div>` : ""}
         ${canSend(c) && !w.open && chOf(c) === "whatsapp" ? `<div class="row"><select class="in" id="ctpl">${waTpls.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("") || "<option value=''>No hay plantillas aprobadas</option>"}</select><button class="btn primary" id="ctplsend" ${waTpls.length ? "" : "disabled"}>Enviar plantilla</button></div>
           <small class="muted">Pasaron más de 24 h desde su último mensaje: WhatsApp solo permite plantillas aprobadas por Meta.</small>` : ""}
         ${canSend(c) && !w.open && chOf(c) !== "whatsapp" ? `<small class="muted">Pasaron más de 24 h desde su último mensaje: ${CHN[chOf(c)].label} no deja escribirle hasta que vuelva a escribir.</small>` : ""}
@@ -2122,7 +2130,7 @@ function viewConv(el) {
           ${waLink(c.phone) ? `<button class="send" id="cwa" aria-label="Abrir en WhatsApp" title="Abrir en WhatsApp">${icon("send")}</button>` : ""}</div>` : ""}
         ${!canSend(c) && chOf(c) !== "whatsapp" ? `<small class="muted">${CHN[chOf(c)].label} no está conectado. ${isAdmin() ? 'Conéctalo en <a href="#canales">Canales</a>.' : "Pídele a la administradora que lo conecte."}</small>` : ""}
         ${(canSend(c) && w.open) || (!canSend(c) && chOf(c) === "whatsapp") ? copilotRow(c) : ""}
-        <div class="row note-row"><input class="in" id="cnote" placeholder="Nota interna: el cliente no la ve"><button class="btn sm" id="cnotebtn">Guardar nota</button></div>
+        <div class="row note-row"><input class="in" id="cnote" placeholder="Nota interna" title="Nota interna: el cliente no la ve"><button class="btn sm" id="cnotebtn">Guardar nota</button></div>
       </div>` : `<div class="empty" style="margin:auto">Elige una conversación.</div>`}</div>
     ${c ? `<aside class="chat-info">${contactSummary(c)}</aside>` : ""}</div>`;
   $("#convQ").oninput = e => { S.convQ = e.target.value; renderShell(); };
@@ -2137,8 +2145,13 @@ function viewConv(el) {
   if ($("#older")) $("#older").onclick = () => { S.keepScroll = box.scrollHeight - box.scrollTop; S.msgLimit += 300; S.msgsFor = null; watchConv(c.id); };
   $("#cback").onclick = () => { S.convSel = null; go("conv"); };
   if ($("#csend")) $("#csend").onclick = async () => { const t = $("#ctext").value.trim(); if (!t) return; $("#csend").disabled = true; await sendText(c, t); setDraft(c, ""); $("#ctext").value = ""; };
-  bindQuickReplies(c);
-  if ($("#ctext") && $("#csend")) $("#ctext").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && ($("#qrPop") || {}).hidden !== false) { e.preventDefault(); $("#csend").click(); } };
+  if ($("#ctext") && $("#csend")) $("#ctext").onkeydown = e => {
+    const pop = $("#qrpop"), first = pop && !pop.hidden && pop.querySelector("[data-qr-i]");
+    if (e.key === "Escape" && pop && !pop.hidden) { pop.hidden = true; return; }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (first) first.click(); else $("#csend").click(); }
+  };
+  if ($("#cquick")) bindQuickReplies(c);
+  if ($("#cfile")) $("#cfile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) sendFile(c, f); };
   if ($("#ctplsend")) $("#ctplsend").onclick = () => sendTemplate(c, byId(S.templates, $("#ctpl").value));
   if ($("#cprod")) $("#cprod").onclick = () => pickProduct(c);
   if ($("#ctext")) $("#ctext").addEventListener("input", e => setDraft(c, e.target.value));
@@ -2278,7 +2291,7 @@ function viewEmbudo(el) {
   const ot = orderTotals(), val = c => ot[c.id] || qv[c.id] || 0;
   let inPipe = base.filter(c => pipeOf(c).id === pipe.id && (!f.seg || c.segment === f.seg) && (!f.owner || c.owner === f.owner));
   if (q) inPipe = inPipe.filter(c => norm([c.name, c.company, c.phone, c.city, c.lastMessage, c.chosenProduct && c.chosenProduct.name].join(" ")).includes(q));
-  const CHIPS = [["", "Todas", () => true], ["aten", "Requieren atención", needsHuman], ["escribir", "Puedo escribir", c => canSend(c) && winInfo(c).open], ["pedido", "Con pedido", c => !!ot[c.id]], ["sinresp", "Sin responsable", c => !c.owner], ["ia", "✨ Más probables", c => !!c.ai && c.ai.probabilidad >= 60]];
+  const CHIPS = [["", "Todas", () => true], ["aten", "Requieren atención", needsHuman], ["escribir", "Puedo escribir", c => canSend(c) && winInfo(c).open], ["sinresp", "Sin responsable", c => !c.owner], ["ia", "✨ Más probables", c => !!c.ai && c.ai.probabilidad >= 60]];
   const chip = CHIPS.find(x => x[0] === (f.chip || "")) || CHIPS[0];
   const list = inPipe.filter(chip[2]);
   const stages = f.showLost ? pipe.stages : pipe.stages.filter(st => st !== "Perdido");
@@ -2311,7 +2324,7 @@ function viewEmbudo(el) {
       <div class="kchips">${CHIPS.map(([k, t, fn]) => `<button class="${chip[0] === k ? "on" : ""}" data-chip="${k}">${t}${k ? ` <span class="tabnum">${inPipe.filter(fn).length}</span>` : ""}</button>`).join("")}
         <button class="${f.showLost ? "on" : ""}" id="ef3">${isDcdPipe(pipe) ? "No continuaron" : "Perdidos"}</button></div>
       <select class="in emb-owner" id="ef2" aria-label="Responsable"><option value="">Todos los responsables</option>${owners.map(o => `<option ${f.owner === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>
-      <span class="emb-sum"><b class="tabnum">${shown.length}</b> personas · <b class="tabnum">${money(shown.reduce((a, c) => a + val(c), 0))}</b></span></div>
+      <span class="emb-sum"><b class="tabnum">${shown.length}</b> personas</span></div>
     <div class="board kboard">${stages.map(st => {
       const cards = list.filter(c => stageOfC(c) === st).sort((a, b) => (needsHuman(b) - needsHuman(a)) || ((Math.max(b.lastInboundAt || 0, b.lastOutboundAt || 0) || b.stageAt || 0) - (Math.max(a.lastInboundAt || 0, a.lastOutboundAt || 0) || a.stageAt || 0)));
       const total = cards.reduce((a, c) => a + val(c), 0), lim = more[st] || 40, allOn = cards.length && cards.every(c => sel.has(c.id));
@@ -2458,58 +2471,6 @@ function viewTareas(el) {
   });
 }
 
-// ======================= Respuestas rápidas (en el chat: escribe / y elige) =======================
-const DCD_QUICK = [
-  { id: "plan", title: "Plan de lectura", text: "Aquí tienes tu plan de lectura bíblica gratis, {nombre}:\nhttps://claude.ai/artifact/4LE8bUeRjZw2KNdqJt1uGm\n\nÁbrelo siempre desde el mismo celular y el mismo navegador para no perder tu avance 🙌" },
-  { id: "oracion", title: "Oración", text: "{nombre}, estamos orando por ti 🙏 Que el Señor te dé paz y te acompañe hoy. Si quieres, cuéntanos por qué quieres que oremos." },
-  { id: "animo", title: "Ánimo para seguir", text: "Hola, {nombre} 🙌 ¿Cómo vas con la lectura? Si te atrasaste, no pasa nada: sigue desde donde ibas. Aquí estamos para acompañarte 💛" },
-  { id: "gracias", title: "Gracias por escribir", text: "¡Gracias por escribirnos, {nombre}! Aquí estamos para acompañarte. Un abrazo, Vale y Juli." },
-];
-const quickKey = () => dcdMode() ? "dcd" : "cd";
-const quickList = () => { const d = S.quick || {}; return Array.isArray(d[quickKey()]) ? d[quickKey()] : dcdMode() ? DCD_QUICK : []; };
-function quickSection() {
-  return `<h2 class="sec-t">Respuestas rápidas</h2>
-    <p class="muted" style="max-width:70ch">Textos guardados para el chat: en el mensaje escribe <b>/</b> (o toca ⚡) y elige uno. {nombre} se cambia por el nombre de la persona.</p>
-    <div class="qr-list" id="qrList">${quickList().map(r => qrItem(r)).join("")}</div>
-    <div class="chrow" style="margin:8px 0 22px"><button class="btn" id="qrAdd" type="button">+ Agregar respuesta</button><button class="btn primary" id="qrSave" type="button">Guardar respuestas</button></div>`;
-}
-const qrItem = (r = {}) => `<div class="card qr-item" data-qid="${esc(r.id || "")}"><div class="chrow"><input class="in" data-qt value="${esc(r.title || "")}" placeholder="Título (ej: Oración)"><button class="link" type="button" data-qdel>Eliminar</button></div><textarea class="in" data-qx rows="3" placeholder="Texto de la respuesta">${esc(r.text || "")}</textarea></div>`;
-function bindQuickSection(el) {
-  if (!$("#qrList", el)) return;
-  const bindDel = () => $$("[data-qdel]", el).forEach(b => b.onclick = () => b.closest(".qr-item").remove());
-  bindDel();
-  $("#qrAdd").onclick = () => { $("#qrList").insertAdjacentHTML("beforeend", qrItem()); bindDel(); $$("#qrList [data-qt]").pop().focus(); };
-  $("#qrSave").onclick = async () => {
-    const list = $$(".qr-item", el).map(d => ({ id: d.dataset.qid || Math.random().toString(36).slice(2, 9), title: $("[data-qt]", d).value.trim(), text: $("[data-qx]", d).value.trim() })).filter(r => r.title && r.text);
-    try { await fb.set("settings/respuestas", { [quickKey()]: list }); toast("Respuestas rápidas guardadas"); } catch (e) { toast("No se pudo guardar: " + errMsg(e)); }
-  };
-}
-function bindQuickReplies(c) {
-  const pop = $("#qrPop"), ta = $("#ctext");
-  if (!pop || !ta) return;
-  let qi = 0;
-  const show = f => {
-    const xs = quickList().filter(r => norm(r.title + " " + r.text).includes(norm(f)));
-    if (!xs.length) { pop.hidden = true; return; }
-    qi = Math.min(qi, xs.length - 1);
-    pop.innerHTML = xs.map((r, i) => `<button type="button" class="${i === qi ? "on" : ""}" data-qr="${esc(r.id)}"><b>${esc(r.title)}</b><span>${esc(r.text.slice(0, 90))}${r.text.length > 90 ? "…" : ""}</span></button>`).join("")
-      + (isAdmin() ? '<a href="#plantillas" class="qr-edit">Editar respuestas rápidas</a>' : "");
-    pop.hidden = false;
-    $$("[data-qr]", pop).forEach(b => b.onmousedown = e => { e.preventDefault(); pick(b.dataset.qr); });
-  };
-  const pick = id => { const r = quickList().find(x => x.id === id); if (!r) return; ta.value = fillTpl(r.text, c); setDraft(c, ta.value); pop.hidden = true; ta.focus(); };
-  ta.addEventListener("input", () => { if (ta.value.startsWith("/")) { qi = 0; show(ta.value.slice(1)); } else pop.hidden = true; });
-  ta.addEventListener("keydown", e => {
-    if (pop.hidden) return;
-    const xs = $$("[data-qr]", pop);
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); qi = (qi + (e.key === "ArrowDown" ? 1 : xs.length - 1)) % xs.length; show(ta.value.startsWith("/") ? ta.value.slice(1) : ""); }
-    else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); e.stopImmediatePropagation(); xs[qi] && pick(xs[qi].dataset.qr); } // que Enter no envíe el mensaje
-    else if (e.key === "Escape") pop.hidden = true;
-  });
-  ta.addEventListener("blur", () => setTimeout(() => { pop.hidden = true; }, 150));
-  if ($("#cquick")) $("#cquick").onclick = () => { qi = 0; if (pop.hidden) { show(""); ta.focus(); } else pop.hidden = true; };
-}
-
 // ======================= Vista: Contactos =======================
 function viewContactos(el) {
   const f = S.conF || {}, q = norm(S.search);
@@ -2523,16 +2484,16 @@ function viewContactos(el) {
   const shown = list.slice(0, S.conShow || 300);
   el.innerHTML = `<div class="page" style="max-width:none"><div class="page-head"><h1>Contactos</h1><span class="sub tabnum">${list.length} de ${S.contacts.length}</span>${f.form ? `<button class="pill" id="clrForm">Formulario: ${esc((byId(S.forms, f.form) || {}).name || "")} ✕</button>` : ""}<span class="spacer"></span>
       <button class="btn primary" id="newC">+ Nuevo contacto</button></div>
-    <div class="toolbar"><input class="in" id="cq" placeholder="Buscar nombre, hotel, teléfono, ciudad…" value="${esc(S.search)}">
+    <div class="toolbar"><input class="in" id="cq" placeholder="Buscar nombre, iglesia, teléfono, ciudad…" value="${esc(S.search)}">
       <select class="in" id="f1"><option value="">Segmento</option>${SEGMENTS.map(s => `<option ${f.seg === s ? "selected" : ""}>${s}</option>`).join("")}</select>
       <select class="in" id="f2"><option value="">Etapa</option>${allStages().map(s => `<option ${f.stage === s ? "selected" : ""}>${s}</option>`).join("")}</select>
       <select class="in" id="f3"><option value="">Tipo</option>${["Prospecto", "Cliente"].map(s => `<option ${f.type === s ? "selected" : ""}>${s}</option>`).join("")}</select>
       <select class="in" id="f4"><option value="">Responsable</option>${[...new Set(S.contacts.map(c => c.owner).filter(Boolean))].map(o => `<option ${f.owner === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>
-    ${S.contacts.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Nombre</th><th>Hotel / empresa</th><th>Segmento</th><th>Etapa</th><th>Temperatura</th><th>WhatsApp</th><th>Responsable</th><th>Próx. seguimiento</th></tr></thead>
+    ${S.contacts.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Nombre</th><th>Iglesia u organización</th><th>Segmento</th><th>Etapa</th><th>Temperatura</th><th>WhatsApp</th><th>Responsable</th><th>Próx. seguimiento</th></tr></thead>
       <tbody>${shown.map(c => `<tr data-id="${c.id}"><td><b>${esc(c.name || "—")}</b></td><td>${esc(c.company || "")}</td><td>${esc(c.segment || "")}</td><td>${esc(c.stage || "")}</td><td>${esc(c.temperature || "")}</td>
         <td class="tabnum">${esc(c.phone || "")}</td><td>${esc(c.owner || "")}</td><td class="tabnum" style="${c.nextDate && c.nextDate < todayIso() ? "color:var(--red);font-weight:600" : ""}">${fmtDate(c.nextDate)}</td></tr>`).join("")}</tbody></table></div>
       ${list.length > shown.length ? `<div style="text-align:center;margin:12px"><button class="btn" id="conMore">Ver ${Math.min(500, list.length - shown.length)} más</button> <span class="muted">· mostrando ${shown.length} de ${list.length}</span></div>` : ""}`
-      : `<div class="empty"><p><b>Todavía no hay contactos.</b></p><p>Impórtalos desde tu Excel CasaDorada_CRM o créalos uno por uno.</p><button class="btn primary" onclick="location.hash='importar'">Importar Excel</button></div>`}</div>`;
+      : `<div class="empty"><p><b>Todavía no hay contactos.</b></p><p>Impórtalos desde un Excel o créalos uno por uno.</p><button class="btn primary" onclick="location.hash='importar'">Importar Excel</button></div>`}</div>`;
   $("#cq").oninput = e => { S.search = e.target.value; S.conShow = 300; renderShell(); };
   if ($("#conMore")) $("#conMore").onclick = () => { S.conShow = (S.conShow || 300) + 500; renderShell(); };
   if ($("#clrForm")) $("#clrForm").onclick = () => { S.conF = { ...f, form: "" }; renderShell(); };
@@ -2543,7 +2504,7 @@ function viewContactos(el) {
 
 const C_FIELDS = [
   ["Contacto", [["name", "Nombre"], ["phone", "WhatsApp", "tel"], ["email", "Correo", "email"], ["cargo", "Cargo"]]],
-  ["Empresa", [["company", "Hotel / empresa"], ["city", "Ciudad"], ["segment", "Segmento", SEGMENTS], ["type", "Tipo", ["Prospecto", "Cliente"]],
+  ["Iglesia", [["company", "Iglesia u organización"], ["city", "Ciudad"], ["segment", "Segmento", SEGMENTS], ["type", "Tipo", ["Prospecto", "Cliente"]],
     ["docType", "Tipo de documento", ["CC", "NIT", "CE"]], ["docId", "Cédula / NIT"], ["address", "Dirección", "wide"]]],
   ["Venta", [["pipeline", "Embudo", "pipes"], ["stage", "Etapa", "stages"], ["temperature", "Temperatura", TEMPS], ["potential", "Potencial", ["Alto", "Medio", "Bajo"]], ["level", "Nivel", ["3", "2", "1", "0", "-1"]],
     ["owner", "Responsable", "team"], ["reorderDays", "Recompra cada (días)", "num"], ["tags", "Etiquetas (separadas por coma)", "tags"], ["looking", "Qué busca", "wide"]]],
@@ -2960,7 +2921,7 @@ function viewCaptacion(el) {
       <li>En tu app de Meta, el token de la página debe tener los permisos <code>pages_manage_engagement</code>, <code>pages_read_user_content</code>, <code>pages_manage_metadata</code> e <code>instagram_manage_comments</code>.</li>
       <li>En el webhook de la app suscribe el campo <b>feed</b> (Página) y el campo <b>comments</b> (Instagram), con la misma URL de los mensajes.</li>
       <li>Vuelve a conectar la página en <a href="#canales">Canales</a> con el token nuevo.</li>
-      <li>Meta permite un solo mensaje privado por comentario y durante los 7 días siguientes. House Chat le escribe una sola vez a cada persona por publicación.</li></ol></details>
+      <li>Meta permite un solo mensaje privado por comentario y durante los 7 días siguientes. El CRM le escribe una sola vez a cada persona por publicación.</li></ol></details>
     <h3 style="margin:18px 0 8px">Últimos comentarios</h3>
     ${log.length ? `<div class="table-wrap"><table class="t com-t"><thead><tr><th>Cuándo</th><th>Persona</th><th>Comentario</th><th>Publicación</th><th>Resultado</th></tr></thead><tbody>
       ${log.slice(0, 60).map(l => { const [cl, tx] = COM_ST[l.status] || ["", l.status || ""]; const c = S.contacts.find(x => x.comment && x.id === (l.channel === "instagram" ? "ig_" : "fb_") + l.fromId);
@@ -3308,7 +3269,7 @@ const OBJ = { OUTCOME_SALES: "ventas", OUTCOME_ENGAGEMENT: "interacción", OUTCO
 function pautaBlock(rk, rows) {
   const cfg = S.ads || {};
   if (!cfg.on) return `<section class="card" style="padding:16px 18px;margin-bottom:16px"><b>Conecta tu cuenta publicitaria para ver si la pauta da plata</b>
-    <p class="muted" style="margin:4px 0 10px">Con lo que gastas en cada anuncio de Facebook e Instagram, House Chat te dice cuánto vuelve en ventas por cada peso y qué anuncios pausar o subir.</p>
+    <p class="muted" style="margin:4px 0 10px">Con lo que gastas en cada anuncio de Facebook e Instagram, el CRM te dice cuánto vuelve en ventas por cada peso y qué anuncios pausar o subir.</p>
     <form id="adsF" class="grid2"><div><label class="lb" for="adsAcc">Número de la cuenta publicitaria</label><input class="in" id="adsAcc" placeholder="act_1234567890 o 1234567890" autocomplete="off"></div>
       <div><label class="lb" for="adsTok">Token de acceso (permiso ads_read)</label><input class="in" id="adsTok" placeholder="EAAG…" autocomplete="off"></div>
       <div class="full chrow"><button class="btn primary">Conectar</button></div></form>
@@ -3392,7 +3353,7 @@ function viewSegmentos(el) {
   el.innerHTML = `<div class="page" style="max-width:1000px"><div class="page-head"><div><h1>Segmentos</h1><span class="sub">Grupos de contactos para trabajar la base: clientes, fríos, VIP o los de una etapa del embudo. Los <b>manuales</b> se llenan desde cada chat con una etiqueta; los <b>dinámicos</b> se llenan solos con reglas y siempre están al día.</span></div><span class="spacer"></span><button class="btn primary" id="nSeg">+ Nuevo segmento</button></div>
     ${segs.length ? `<div style="display:grid;gap:10px">${segs.map(s => { const n = S.contacts.filter(c => inSegment(c, s, stats)).length; return `<div class="card seg-c" data-seg="${s.id}"><div style="flex:1;min-width:220px"><b>${esc(s.name)}</b> <span class="pill ${s.type === "manual" ? "" : "green"}">${s.type === "manual" ? "manual" : "dinámico"}</span><small class="muted" style="display:block">${esc(segDesc(s))}</small></div>
       <div class="seg-n"><b class="tabnum">${n}</b><small class="muted">contactos</small></div><button class="btn sm" data-segsend="${s.id}" ${n ? "" : "disabled"}>Difundir</button></div>`; }).join("")}</div>`
-      : `<div class="empty"><p><b>Aún no hay segmentos.</b> Ideas: «Clientes que compraron más de $300.000», «Llegaron por anuncio y no compraron», «No compran hace 90 días».</p></div>`}</div>`;
+      : `<div class="empty"><p><b>Aún no hay segmentos.</b> Ideas: «Van al día con el plan de lectura», «Se atrasaron más de una semana», «Escribieron este mes y no han vuelto».</p></div>`}</div>`;
   $("#nSeg").onclick = () => openSegment(null);
   $$("[data-seg]", el).forEach(d => d.onclick = e => { if (!e.target.closest("[data-segsend]")) openSegment(d.dataset.seg); });
   $$("[data-segsend]", el).forEach(b => b.onclick = () => { const s = byId(S.segments, b.dataset.segsend); openCampaign(null, { segmentId: s.id }); });
@@ -3498,7 +3459,7 @@ function viewCalificaciones(el) {
       <td class="num tabnum"><b>${l.length ? Math.round(bad / l.length * 100) + "%" : "—"}</b> <small class="muted">(${bad} 👎 · ${good} 👍)</small></td></tr>`; };
   const last30 = rs.filter(r => r.v === -1 && r.at > Date.now() - 30 * DAY);
   const why = Object.entries(RATE_REASONS).map(([k, t]) => ({ k: t, v: last30.filter(r => (r.reason || "otro") === k).length })).filter(x => x.v).sort((a, b) => b.v - a.v);
-  el.innerHTML = `<div class="page" style="max-width:1000px"><div class="page-head"><div><h1>Calificaciones de ${esc(aiName())}</h1><span class="sub">Lo que el equipo marcó con 👍 o 👎 en los chats. Califica cada respuesta de ${esc(aiName())} debajo del mensaje: con los 👎 y lo que debió responder, ${esc(aiName())} aprende y no repite el error.</span></div></div>
+  el.innerHTML = `<div class="page" style="max-width:1000px"><div class="page-head"><div><h1>Calidad del asistente</h1><span class="sub">Lo que el equipo marcó con 👍 o 👎 en los chats. Califica cada respuesta de ${esc(aiName())} debajo del mensaje: con los 👎 y lo que debió responder, ${esc(aiName())} aprende y no repite el error.</span></div></div>
     <section class="mcard"><h3>Por semana</h3><div class="table-wrap"><table class="t"><thead><tr><th>Semana</th><th class="num">Respuestas</th><th class="num">Calificadas</th><th class="num">👎 de las calificadas</th></tr></thead><tbody>${weeks.map(row).join("")}</tbody></table></div>
       <p class="muted" style="font-size:12.5px">Una respuesta cuenta como mala si alguien del equipo le puso 👎. El número que tiene que bajar es el de la última columna.</p></section>
     <div class="mgrid"><section class="mcard"><h3>Qué sale mal <small class="muted">30 días</small></h3>${why.length ? hbars(why, v => String(v)) : '<p class="muted">Aún no hay respuestas marcadas con 👎.</p>'}</section>
@@ -3529,7 +3490,7 @@ function viewLineaBase(el) {
         <div class="base-v"><label class="lb">Antes</label><input class="in tabnum" data-bv="${k}" type="number" step="any" min="0" value="${have ? v[k] : ""}" ${frozen ? "disabled" : ""}></div>
         <div class="base-v"><label class="lb">Ahora (30 días)</label><b class="tabnum">${cur == null ? "—" : f(cur)}</b>${better === null ? "" : `<small class="${better ? "ok" : "err"}">${better ? "▲ mejor" : "▼ peor"}</small>`}</div></div>`; }).join("")}</div>
     <div class="chrow" style="margin-top:14px">${frozen ? '<button class="btn" id="lbUn">Descongelar para corregir</button>' : '<button class="btn" id="lbSave">Guardar borrador</button><button class="btn primary" id="lbFreeze">Congelar línea base</button>'}</div>
-    <p class="muted" style="font-size:12.5px;margin-top:10px">"Ahora" sale de House Chat: clientes que escribieron, pedidos de esos clientes, ticket promedio, mediana del tiempo hasta la primera respuesta y conversión.</p></div>`;
+    <p class="muted" style="font-size:12.5px;margin-top:10px">"Ahora" sale del CRM: clientes que escribieron, pedidos de esos clientes, ticket promedio, mediana del tiempo hasta la primera respuesta y conversión.</p></div>`;
   const read = () => { const vals = {}; $$("[data-bv]", el).forEach(i => { if (i.value !== "") vals[i.dataset.bv] = Number(i.value); }); return { values: vals, period: $("#lbp").value.trim() }; };
   if ($("#lbSave")) $("#lbSave").onclick = () => fb.set("settings/lineaBase", { ...read(), ...stamp() }).then(() => toast("Borrador guardado"));
   if ($("#lbFreeze")) $("#lbFreeze").onclick = async () => { const r = read(); if (Object.keys(r.values).length < 3) return toast("Escribe al menos 3 números antes de congelar.");
@@ -3653,30 +3614,31 @@ function exportWorkbook() {
   const add = (name, rows) => { const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{ "(vacío)": "" }], { cellDates: true });
     const keys = Object.keys(rows[0] || {}); ws["!cols"] = keys.map(k => ({ wch: Math.min(45, Math.max(10, k.length + 2, ...rows.slice(0, 200).map(r => String(r[k] ?? "").length))) }));
     XLSX.utils.book_append_sheet(wb, ws, name); };
-  const extraKeys = [...new Set(S.contacts.flatMap(c => Object.keys(c.extra || {})))];
-  add("Contactos", S.contacts.map(c => {
-    const r = { Nombre: c.name || "", "Hotel / empresa": c.company || "", WhatsApp: c.phone || "", Correo: c.email || "", Cargo: c.cargo || "", Ciudad: c.city || "",
+  const all = S.allContacts.length ? S.allContacts : S.contacts, raw = k => S.raw[k] || S[k] || [];
+  const extraKeys = [...new Set(all.flatMap(c => Object.keys(c.extra || {})))];
+  add("Contactos", all.map(c => {
+    const r = { Grupo: isDcdMember(c) ? "Días con Dios" : "Casa Dorada", Etiquetas: (c.tags || []).join(", "), Nombre: c.name || "", "Iglesia u organización": c.company || "", WhatsApp: c.phone || "", Correo: c.email || "", Cargo: c.cargo || "", Ciudad: c.city || "",
       Segmento: c.segment || "", Tipo: c.type || "", Etapa: c.stage || "", Temperatura: c.temperature || "", Potencial: c.potential || "", Nivel: c.level || "",
       Responsable: c.owner || "", "Qué busca": c.looking || "", "Producto elegido": c.chosenProduct ? c.chosenProduct.name : "", "Próx. seguimiento": isoDt(c.nextDate),
       "Qué hacer": c.nextAction || "", Observaciones: c.obs || "", "Total comprado": c.totalPurchased || "", "Última compra": dt(c.lastPurchaseAt),
       "Último mensaje": c.lastMessage || "", "Último mensaje del cliente": dt(c.lastInboundAt), "Creado": dt(c.createdAt), "Modificado": dt(c.updatedAt), "Modificado por": c.updatedBy || "", "ID": c.id };
     extraKeys.forEach(k => r["Excel: " + k] = (c.extra || {})[k] ?? "");
     return r; }));
-  add("Cotizaciones", S.quotes.map(q => ({ "Número": q.number, Cliente: q.contactName, Estado: q.status, Subtotal: q.subtotal || 0, "Descuento %": q.discount || 0, Total: q.total || 0,
+  add("Cotizaciones", raw("quotes").map(q => ({ "Número": q.number, Cliente: q.contactName, Estado: q.status, Subtotal: q.subtotal || 0, "Descuento %": q.discount || 0, Total: q.total || 0,
     "Válida hasta": isoDt(q.validUntil), Creada: dt(q.createdAt), Enviada: dt(q.sentAt), "Creada por": q.createdByName || "", Pedido: q.orderNumber || "", Notas: q.notes || "" })));
-  add("Productos cotizados", S.quotes.flatMap(q => (q.items || []).map(i => ({ "Cotización": q.number, Cliente: q.contactName, Estado: q.status, Producto: i.name, Cantidad: i.qty, "Precio unitario": i.price, Subtotal: i.qty * i.price }))));
-  add("Pedidos", S.orders.map(o => ({ "Número": o.number, Cliente: o.contactName, Estado: o.status, Pago: o.payment || "", Total: o.total || 0, "Cotización": o.quoteNumber || "",
+  add("Productos cotizados", raw("quotes").flatMap(q => (q.items || []).map(i => ({ "Cotización": q.number, Cliente: q.contactName, Estado: q.status, Producto: i.name, Cantidad: i.qty, "Precio unitario": i.price, Subtotal: i.qty * i.price }))));
+  add("Pedidos", raw("orders").map(o => ({ "Número": o.number, Cliente: o.contactName, Estado: o.status, Pago: o.payment || "", Total: o.total || 0, "Cotización": o.quoteNumber || "",
     Creado: dt(o.createdAt), "Creado por": o.createdByName || "", Notas: o.notes || "" })));
-  add("Productos", S.products.map(p => ({ Producto: p.name, "Categoría": p.category || "", Referencia: p.sku || "", "Descripción": p.desc || "", "Precio detal": p.priceRetail || 0,
+  add("Productos", raw("products").map(p => ({ Producto: p.name, "Categoría": p.category || "", Referencia: p.sku || "", "Descripción": p.desc || "", "Precio detal": p.priceRetail || 0,
     "Precio por mayor": p.priceWholesale || "", "Por mayor desde": p.minWholesale || "", Estado: p.active === false ? "Inactivo" : "Activo" })));
-  XLSX.writeFile(wb, `CasaDorada_CRM_${todayIso()}.xlsx`);
+  XLSX.writeFile(wb, `DiasConDios_CRM_${todayIso()}.xlsx`);
   try { localStorage.setItem("crm-last-export", String(Date.now())); } catch { }
 }
 function viewExportar(el) {
   let last = null; try { last = Number(localStorage.getItem("crm-last-export")) || null; } catch { }
   el.innerHTML = `<div class="page"><div class="page-head"><h1>Exportar Excel</h1></div>
     <div class="card" style="padding:22px;display:grid;gap:12px;max-width:720px">
-      <p style="margin:0">Descarga una copia de todo el CRM en un archivo de Excel con estas hojas: <b>Contactos</b> (${S.contacts.length}), <b>Cotizaciones</b> (${S.quotes.length}), <b>Productos cotizados</b>, <b>Pedidos</b> (${S.orders.length}) y <b>Productos</b> (${S.products.length}).</p>
+      <p style="margin:0">Descarga una copia de todo el CRM en un archivo de Excel con estas hojas: <b>Contactos</b> (${(S.allContacts.length ? S.allContacts : S.contacts).length}), <b>Cotizaciones</b> (${(S.raw.quotes || S.quotes).length}), <b>Productos cotizados</b>, <b>Pedidos</b> (${(S.raw.orders || S.orders).length}) y <b>Productos</b> (${(S.raw.products || S.products).length}).</p>
       <p class="muted" style="margin:0">Guárdala en tu Google Drive como copia de seguridad. Te recomiendo hacerlo cada semana. Las conversaciones de WhatsApp y las notas no se incluyen.</p>
       <p class="muted" style="margin:0">${last ? "Última copia desde este dispositivo: " + fmtDT(last) + (Date.now() - last > 7 * DAY ? " — ya pasó más de una semana." : ".") : "Todavía no has descargado una copia desde este dispositivo."}</p>
       ${isAdmin() ? '<button class="btn primary" id="doExport" style="justify-self:start">Descargar Excel</button>' : '<p class="muted" style="margin:0">Solo la administradora puede exportar.</p>'}</div></div>`;
@@ -3888,12 +3850,11 @@ function viewPlantillas(el) {
     <p class="muted" style="max-width:70ch">El mensaje sugerido en Hoy sale de la plantilla de cada situación. Puedes usar {nombre}, {producto}, {precio}, {cotizacion}, {total}, {hotel}, {asesor} y {empresa}.
       Si la plantilla está aprobada en WhatsApp (Meta), escribe su nombre exacto para poder enviarla cuando la ventana de 24 h esté cerrada.</p>
     ${!list.length && isAdmin() && !dcdMode() ? `<div class="empty"><p>No hay plantillas guardadas: se usan las de ejemplo.</p><button class="btn primary" id="seed">Crear las plantillas de ejemplo</button></div>` : ""}
-    ${isAdmin() ? quickSection() : ""}${isAdmin() ? waTplSection() : ""}
+    ${isAdmin() ? waTplSection() : ""}
     <h2 class="sec-t">Plantillas del CRM</h2>
     <div style="display:grid;gap:10px;margin-top:12px">${(list.length || dcdMode() ? list : DEFAULT_TEMPLATES).map(t => `<div class="card" style="padding:14px 16px;cursor:${list.length ? "pointer" : "default"}" data-id="${t.id || ""}">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(t.name)}</b><span class="pill">${esc(SITUATIONS[t.key] || t.key || "Otra")}</span>${t.waName ? `<span class="pill ${!t.waStatus || t.waStatus === "APPROVED" ? "green" : t.waStatus === "REJECTED" ? "red" : ""}">WhatsApp: ${esc(t.waName)}${t.waStatus && t.waStatus !== "APPROVED" ? " · " + esc(WA_ST[t.waStatus] || t.waStatus) : ""}</span>` : ""}</div>
       <p style="margin:6px 0 0;white-space:pre-wrap">${esc(t.text)}</p></div>`).join("")}</div></div>`;
-  bindQuickSection(el);
   if ($("#nt")) $("#nt").onclick = () => openTemplate(null);
   if ($("#nwt")) $("#nwt").onclick = () => openWaTemplate();
   if ($("#syncWt")) $("#syncWt").onclick = async e => { const b = e.currentTarget; b.disabled = true; b.textContent = "Consultando a Meta…";
@@ -3913,7 +3874,7 @@ const WA_FIELDS = new Proxy({}, { get: (_, k) => (dcdMode() ? WA_FIELDS_DCD : WA
 function waTplSection() {
   const d = S.waTpl, list = ((d && d.list) || []).filter(t => !dcdMode() || DCD_RX.test(norm(t.name || "")) || S.templates.some(x => x.waName === t.name));
   return `<h2 class="sec-t">Plantillas de WhatsApp (aprobadas por Meta)</h2>
-    <p class="muted" style="max-width:75ch">Con ellas escribes a clientes después de 24 horas sin respuesta, y envías difusiones desde <a href="#campanas">Campañas</a>. Créalas aquí: House Chat las envía a Meta para aprobación y te muestra el estado.</p>
+    <p class="muted" style="max-width:75ch">Con ellas escribes a clientes después de 24 horas sin respuesta, y envías difusiones desde <a href="#campanas">Campañas</a>. Créalas aquí: El CRM las envía a Meta para aprobación y te muestra el estado.</p>
     <div class="chrow" style="margin:8px 0 12px"><button class="btn primary" id="nwt">+ Crear plantilla de WhatsApp</button><button class="btn" id="syncWt">Actualizar estado</button>${d && d.at ? `<small class="muted">Revisado ${ago(d.at)}</small>` : ""}</div>
     ${list.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Plantilla</th><th>Categoría</th><th>Estado</th><th></th></tr></thead><tbody>
       ${list.map(t => `<tr><td><b class="mono" style="font-size:13px">${esc(t.name)}</b><small class="muted" style="display:block;white-space:pre-wrap">${esc((t.body || "").slice(0, 140))}</small></td><td>${esc(WA_CAT[t.category] || t.category)}</td>
@@ -3932,7 +3893,7 @@ function openWaTemplate() {
       <div><label class="lb" for="wtb">Mensaje</label><textarea class="in" id="wtb" rows="6" maxlength="1024" required placeholder="Hola {nombre}, tenemos {producto} con 30% de descuento solo esta semana. ¿Te envío las fotos?"></textarea>
         <div class="var-chips">${Object.keys(WA_FIELDS).map(k => `<button type="button" data-var="${k}">{${k}}</button>`).join("")}</div>
         <small class="muted">Toca un campo para insertarlo; se llena con los datos de cada cliente. No empieces ni termines el mensaje con un campo.</small></div>
-      <div><label class="lb" for="wtf2">Pie (opcional)</label><input class="in" id="wtf2" maxlength="60" placeholder="${dcdMode() ? "Días con Dios" : "Casa Dorada"} · Responde SALIR para no recibir más"></div>
+      <div><label class="lb" for="wtf2">Pie (opcional)</label><input class="in" id="wtf2" maxlength="60" placeholder="Días con Dios · Responde SALIR para no recibir más"></div>
       <div><label class="lb">Botones de respuesta rápida (opcional, hasta 3)</label><div class="grid3"><input class="in wtq" maxlength="25" placeholder="Sí, quiero verlas" aria-label="Botón 1"><input class="in wtq" maxlength="25" placeholder="Ahora no" aria-label="Botón 2"><input class="in wtq" maxlength="25" aria-label="Botón 3"></div></div>
       <div class="grid2"><div><label class="lb" for="wtut">Botón con enlace (opcional)</label><input class="in" id="wtut" maxlength="25" placeholder="Ver tienda"></div><div><label class="lb" for="wtuu">Enlace</label><input class="in" id="wtuu" placeholder="https://casadorada.co"></div></div>
     </div><div class="wt-side"><label class="lb">Así se verá</label><div class="wa-prev" id="wtp"></div><small class="muted" style="display:block;margin-top:8px">Meta la revisa, normalmente en minutos. Las de Marketing tienen costo por mensaje en WhatsApp; las de Utilidad son más baratas pero solo para información de pedidos o cotizaciones, no promociones.</small></div></div></div>
@@ -3994,7 +3955,7 @@ function viewEquipo(el) {
 const AUTH_ERR = { "auth/wrong-password": "La contraseña actual no es correcta.", "auth/invalid-credential": "La contraseña actual no es correcta.",
   "auth/weak-password": "La contraseña nueva es muy débil: usa al menos 6 caracteres.", "auth/too-many-requests": "Demasiados intentos. Espera unos minutos y vuelve a intentar.",
   "auth/requires-recent-login": "Por seguridad, sal y vuelve a entrar, y luego cambia la contraseña.", "auth/network-request-failed": "Sin conexión a internet." };
-// ======================= Aviso con sonido (con House Chat abierto) =======================
+// ======================= Aviso con sonido (con el CRM abierto) =======================
 // Cuando llega un mensaje nuevo de un cliente: suena una campanita y aparece un aviso arriba; al tocarlo se abre el chat.
 // Safari solo deja sonar después de que la persona toca la pantalla una vez: el primer toque "desbloquea" el audio.
 const soundOn = () => { try { return localStorage.getItem("crm-sound") !== "0"; } catch { return true; } };
@@ -4041,7 +4002,7 @@ function inboundAlert(prev, list) {
 
 // ======================= Notificaciones push =======================
 // Cada mensaje de un cliente avisa en este dispositivo (función notificarMensaje). En iPhone/iPad Apple solo lo permite
-// con House Chat agregado a la pantalla de inicio.
+// con el CRM agregado a la pantalla de inicio.
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const isStandalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
 const pushSupported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -4075,7 +4036,7 @@ async function enablePush() {
   const st = pushState();
   if (st === "instalar") return showInstallHelp();
   if (st === "nosoportado") return toast("Este navegador no permite notificaciones. Usa Chrome, Edge o Safari actualizado.");
-  if (st === "bloqueado") return toast("Las notificaciones están bloqueadas: permítelas para House Chat en los ajustes del navegador o del iPad.");
+  if (st === "bloqueado") return toast("Las notificaciones están bloqueadas: permítelas para el CRM en los ajustes del navegador o del iPad.");
   const perm = await Notification.requestPermission(); // primero, dentro del toque (Safari lo exige)
   if (perm !== "granted") return toast("No se activaron las notificaciones.");
   try {
@@ -4106,16 +4067,16 @@ function openPushMenu() {
   };
   m.showModal();
 }
-// iPhone/iPad: primero hay que agregar House Chat a la pantalla de inicio
+// iPhone/iPad: primero hay que agregar el CRM a la pantalla de inicio
 function showInstallHelp() {
   const m = $("#modal");
   m.innerHTML = `<div class="mh"><h2>Notificaciones en ${/iPhone/.test(navigator.userAgent) ? "iPhone" : "iPad"}</h2><button class="iconbtn" id="ix" aria-label="Cerrar">✕</button></div>
-    <div class="mb"><p style="margin:0 0 10px">En iPhone y iPad, Apple solo permite notificaciones (en Safari y también en Chrome) cuando House Chat está en tu pantalla de inicio. Mientras tanto, con la página abierta te avisa con sonido. Para recibirlas aunque esté cerrada:</p>
+    <div class="mb"><p style="margin:0 0 10px">En iPhone y iPad, Apple solo permite notificaciones (en Safari y también en Chrome) cuando el CRM está en tu pantalla de inicio. Mientras tanto, con la página abierta te avisa con sonido. Para recibirlas aunque esté cerrada:</p>
       <ol class="steps">${/CriOS|EdgiOS|FxiOS/.test(navigator.userAgent)
         ? `<li>En ${/CriOS/.test(navigator.userAgent) ? "Chrome" : /EdgiOS/.test(navigator.userAgent) ? "Edge" : "Firefox"}, toca el botón <b>Compartir</b> (el cuadrado con la flecha, arriba a la derecha en la barra de la dirección; si no lo ves, está en el menú <b>⋯</b>).</li>`
         : `<li>En Safari, toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li>`}
         <li>Elige <b>Agregar a pantalla de inicio</b> (o <b>Agregar a inicio</b>) y toca <b>Agregar</b>.</li>
-        <li>Abre <b>House Chat</b> desde el ícono nuevo e inicia sesión.</li>
+        <li>Abre <b>El CRM</b> desde el ícono nuevo e inicia sesión.</li>
         <li>Toca <b>Activar</b> en el aviso de notificaciones (o la campana del menú) y permite las notificaciones.</li></ol></div>
     <div class="mf"><span class="spacer"></span><button class="btn primary" id="iok">Entendido</button></div>`;
   $("#ix").onclick = $("#iok").onclick = () => m.close();
@@ -4239,8 +4200,8 @@ export function parseWorkbook(rowsBySheet, opts = {}) {
 function viewImportar(el) {
   el.innerHTML = `<div class="page"><div class="page-head"><h1>Importar Excel</h1></div>
     <div class="card" style="padding:20px;display:grid;gap:12px;max-width:720px">
-      <div class="card soft" style="padding:12px 14px"><b>Lista de Días con Dios</b><p class="muted" style="margin:4px 0 0">Una hoja con columnas <b>Nombre</b> y <b>WhatsApp</b> (o Teléfono / Celular). Llama la hoja «Días con Dios»${dcdMode() ? " o cualquier nombre: el CRM está en modo Días con Dios" : ""}. Cada número queda con la etiqueta <b>Días con Dios</b> (y las de una columna <b>Etiquetas</b>, separadas por coma, si la pones), listo para enviarle una difusión desde Campañas. Si ya existía (por ejemplo, un cliente de Casa Dorada), solo se le agrega la etiqueta.</p></div>
-      <p style="margin:0">Carga tu archivo <b>CasaDorada_CRM.xlsx</b> (en Google Drive: Archivo › Descargar › Microsoft Excel). Se importan las pestañas de prospectos y clientes; los datos que no tienen campo propio quedan en "Datos del Excel" dentro de cada ficha.</p>
+      <div class="card soft" style="padding:12px 14px"><b>Lista de Días con Dios</b><p class="muted" style="margin:4px 0 0">Una hoja con columnas <b>Nombre</b> y <b>WhatsApp</b> (o Teléfono / Celular). La hoja puede tener cualquier nombre. Cada número queda con la etiqueta <b>Días con Dios</b> (y las de una columna <b>Etiquetas</b>, separadas por coma, si la pones), listo para enviarle una difusión desde Campañas. Si ya existía, solo se le agrega la etiqueta.</p></div>
+      <p style="margin:0">Si tu lista está en Google Sheets, descárgala con Archivo › Descargar › Microsoft Excel. Los datos que no tienen campo propio quedan en "Datos del Excel" dentro de cada ficha.</p>
       <p class="muted" style="margin:0">Los contactos con el mismo WhatsApp se unen en una sola ficha. Si vuelves a importar, se actualizan los que ya existen y no se borra nada.</p>
       ${isAdmin() ? `<label class="btn primary" style="justify-self:start">Elegir archivo<input type="file" id="xf" accept=".xlsx,.xls" hidden></label>` : '<p class="muted">Solo la administradora puede importar.</p>'}
       <pre id="xr" class="muted" style="white-space:pre-wrap;margin:0">${esc(S.importMsg || "")}</pre></div></div>`;
@@ -4274,4 +4235,434 @@ function viewImportar(el) {
     catch (er) { S.importMsg = "Error: " + errMsg(er); }
     if ($("#xr")) $("#xr").textContent = S.importMsg;
   };
+}
+
+// ===== Tienda de Días con Dios: productos que se crean aquí, se envían por WhatsApp y se suben al catálogo de WhatsApp =====
+const shopProducts = () => (S.products || []).filter(p => p.dcd === true).sort((a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || String(a.name).localeCompare(String(b.name)));
+// Reduce la foto a 1080 px y la sube; devuelve el enlace público
+async function uploadProductPhoto(file) {
+  const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error("No se pudo leer la foto.")); i.src = URL.createObjectURL(file); });
+  const k = Math.min(1, 1080 / Math.max(img.width, img.height)), cv = document.createElement("canvas");
+  cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+  const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+  const b64 = cv.toDataURL("image/jpeg", 0.86).split(",")[1];
+  return (await fb.call("tienda", { accion: "foto", imagen: b64, tipo: "image/jpeg" })).url;
+}
+function viewTienda(el) {
+  const list = shopProducts(), cfg = S.tiendaCfg || {}, adm = isAdmin(), q = norm(S.shopQ || "");
+  const shown = list.filter(p => !q || norm(`${p.name} ${p.category || ""} ${p.desc || ""}`).includes(q));
+  const pub = location.origin + "/tienda.html";
+  el.innerHTML = `<div class="page" style="max-width:1150px">
+    <div class="page-head"><div><h1>Tienda</h1><span class="sub">Tus productos: los envías desde cualquier chat y se muestran en el catálogo de tu WhatsApp.</span></div><span class="spacer"></span>
+      <a class="btn" href="${pub}" target="_blank" rel="noopener">${icon("enlace")} Ver tienda pública</a>${adm ? `<button class="btn primary" id="shopNew">+ Nuevo producto</button>` : ""}</div>
+    ${adm ? `<div class="shop-wa ${cfg.catalogId ? "on" : ""}">
+      <div class="shop-wa-ic">${icon("whatsapp")}</div>
+      <div style="flex:1;min-width:220px"><b>Catálogo de WhatsApp</b><small>${cfg.catalogId
+        ? `Conectado${cfg.sincronizadoAt ? ` · ${cfg.subidos || 0} productos en WhatsApp · actualizado ${fmtDT(cfg.sincronizadoAt)}` : " · aún sin productos subidos"}${cfg.sinFotoOPrecio ? ` · ${cfg.sinFotoOPrecio} sin foto o precio no se suben` : ""}`
+        : "Conéctalo para que tus productos aparezcan en el perfil de WhatsApp y la gente pueda pedir desde ahí."}</small>
+        ${cfg.error ? `<small class="shop-err">Meta respondió: ${esc(cfg.error)}</small>` : ""}</div>
+      ${cfg.catalogId ? `<button class="btn primary" id="shopSync">Subir productos a WhatsApp</button>` : `<button class="btn" id="shopConnId">Ya tengo un catálogo</button><button class="btn primary" id="shopConn">Conectar catálogo</button>`}
+    </div>` : ""}
+    <div class="toolbar"><input class="in" id="shopQ" placeholder="Buscar producto" value="${esc(S.shopQ || "")}" style="max-width:320px"><span class="spacer"></span><span class="muted tabnum">${list.length} ${list.length === 1 ? "producto" : "productos"}</span></div>
+    ${shown.length ? `<div class="shop-grid">${shown.map(p => `<button class="shop-card ${p.active === false ? "off" : ""}" data-prod="${p.id}">
+        <div class="shop-img">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : `<span>${icon("foto")}</span>`}
+          ${p.active === false ? '<em class="shop-tag gray">Oculto</em>' : p.available === false ? '<em class="shop-tag">Agotado</em>' : ""}</div>
+        <div class="shop-info"><b>${esc(p.name)}</b>${p.category ? `<small>${esc(p.category)}</small>` : ""}<span class="shop-price">${money(p.priceRetail)}</span></div></button>`).join("")}</div>`
+      : `<div class="empty"><p><b>${list.length ? "No hay productos con ese nombre." : "Aún no hay productos."}</b> ${list.length ? "" : adm ? "Crea el primero con «+ Nuevo producto»: foto, nombre y precio. Luego lo envías desde cualquier chat con el botón de la foto." : "La administradora puede crearlos."}</p></div>`}
+  </div>`;
+  $("#shopQ").oninput = e => { S.shopQ = e.target.value; const pos = e.target.selectionStart; viewTienda(el); const i = $("#shopQ"); i.focus(); i.setSelectionRange(pos, pos); };
+  if ($("#shopNew")) $("#shopNew").onclick = () => openProducto(null);
+  $$("[data-prod]", el).forEach(b => b.onclick = () => adm ? openProducto(b.dataset.prod) : null);
+  const call = async (btn, accion, ok) => { btn.disabled = true; const t = btn.textContent; btn.textContent = "Conectando con Meta…";
+    try { const r = await fb.call("tienda", { accion }); toast(ok(r)); } catch (e) { toast("Meta no lo permitió: " + errMsg(e)); } finally { btn.disabled = false; btn.textContent = t; } };
+  if ($("#shopConn")) $("#shopConn").onclick = e => call(e.currentTarget, "conectar", () => "Catálogo conectado a tu WhatsApp");
+  if ($("#shopConnId")) $("#shopConnId").onclick = async e => {
+    const id = (prompt("Pega el identificador del catálogo (en Meta › Administrador de ventas › Catálogo › Configuración, son solo números):") || "").replace(/\D/g, "");
+    if (!id) return; const btn = e.currentTarget; btn.disabled = true;
+    try { await fb.call("tienda", { accion: "conectar", catalogId: id }); toast("Catálogo conectado a tu WhatsApp"); } catch (er) { toast("Meta no lo permitió: " + errMsg(er)); } finally { btn.disabled = false; }
+  };
+  if ($("#shopSync")) $("#shopSync").onclick = e => call(e.currentTarget, "sincronizar", r => `Listo: ${r.subidos} en WhatsApp${r.quitados ? `, ${r.quitados} quitados` : ""}${r.omitidos ? ` · ${r.omitidos} sin foto o precio` : ""}`);
+}
+function openProducto(id) {
+  const m = $("#modal"), old = id ? byId(S.products, id) : null;
+  const p = old ? { ...old } : { name: "", priceRetail: "", desc: "", category: "", image: "", available: true, active: true };
+  const cats = [...new Set(shopProducts().map(x => x.category).filter(Boolean))].sort();
+  m.innerHTML = `<form id="pf" style="width:min(640px,calc(100vw - 24px))"><div class="mh"><h2>${id ? "Producto" : "Nuevo producto"}</h2><button class="iconbtn" type="button" id="pfx" aria-label="Cerrar">✕</button></div>
+    <div class="mb"><div class="prod-form">
+      <label class="prod-photo" for="pfimg" title="Cambiar foto">${p.image ? `<img id="pfprev" src="${esc(p.image)}" alt="">` : `<span id="pfprev">${icon("foto")}<small>Subir foto</small></span>`}<input type="file" id="pfimg" accept="image/*" hidden></label>
+      <div class="prod-fields">
+        <div><label class="lb" for="pfn">Nombre</label><input class="in" id="pfn" required maxlength="150" value="${esc(p.name)}" placeholder="Biblia de estudio · tapa dura"></div>
+        <div class="grid2"><div><label class="lb" for="pfp">Precio (COP)</label><input class="in" id="pfp" type="number" min="0" step="100" required value="${esc(p.priceRetail)}" placeholder="45000"></div>
+          <div><label class="lb" for="pfc">Categoría</label><input class="in" id="pfc" list="pfcats" value="${esc(p.category || "")}" placeholder="Libros, retiros, ropa…"><datalist id="pfcats">${cats.map(c => `<option value="${esc(c)}">`).join("")}</datalist></div></div>
+        <div><label class="lb" for="pfd">Descripción</label><textarea class="in" id="pfd" rows="4" maxlength="2000" placeholder="Qué incluye, tamaño, cómo se entrega…">${esc(p.desc || "")}</textarea></div>
+        <div class="chrow"><label class="chk"><input type="checkbox" id="pfa" ${p.available !== false ? "checked" : ""}> Disponible (si no, sale como agotado)</label>
+          <label class="chk"><input type="checkbox" id="pfv" ${p.active !== false ? "checked" : ""}> Visible en la tienda y en WhatsApp</label></div>
+      </div></div></div>
+    <div class="mf">${id ? '<button class="btn danger" type="button" id="pfdel">Eliminar</button>' : ""}<span class="spacer"></span><button class="btn" type="button" id="pfc2">Cancelar</button><button class="btn primary" id="pfok">Guardar</button></div></form>`;
+  $("#pfx").onclick = $("#pfc2").onclick = () => m.close();
+  $("#pfimg").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const prev = $("#pfprev"); prev.outerHTML = `<span id="pfprev" class="loading"><small>Subiendo…</small></span>`; $("#pfok").disabled = true;
+    try { p.image = await uploadProductPhoto(f); $("#pfprev").outerHTML = `<img id="pfprev" src="${esc(p.image)}" alt="">`; }
+    catch (er) { $("#pfprev").outerHTML = `<span id="pfprev">${icon("foto")}<small>Subir foto</small></span>`; toast("No se pudo subir la foto: " + errMsg(er)); }
+    finally { $("#pfok").disabled = false; }
+  };
+  if ($("#pfdel")) $("#pfdel").onclick = async () => { if (!await ask("¿Eliminar este producto? También saldrá del catálogo de WhatsApp la próxima vez que subas los productos.", "Eliminar")) return; await fb.remove("products/" + id); m.close(); toast("Producto eliminado"); };
+  $("#pf").onsubmit = async e => {
+    e.preventDefault();
+    const data = { name: $("#pfn").value.trim(), priceRetail: Math.round(Number($("#pfp").value) || 0), category: $("#pfc").value.trim(), desc: $("#pfd").value.trim(),
+      image: p.image || "", available: $("#pfa").checked, active: $("#pfv").checked, dcd: true, updatedAt: Date.now(), updatedBy: S.me.name };
+    if (!data.name) return toast("Ponle un nombre.");
+    try { id ? await fb.set("products/" + id, data) : await fb.add("products", { ...data, createdAt: Date.now() }); m.close(); toast(data.image ? "Producto guardado" : "Producto guardado · agrégale una foto para poder enviarlo"); }
+    catch (er) { toast(errMsg(er)); }
+  };
+  m.showModal();
+}
+
+// ===== Facturación: lo que entra (pagos) y lo que sale (costos de WhatsApp) =====
+const BILL_METHODS = ["Nequi", "Daviplata", "Bancolombia", "Transferencia", "Efectivo", "Tarjeta", "Otro"];
+const monthRange = ym => { const [y, mo] = ym.split("-").map(Number); const a = new Date(y, mo - 1, 1).getTime(), b = new Date(y, mo, 1).getTime(); return [a, b]; };
+const COST_CAT = { marketing: "Marketing", utility: "Utilidad", authentication: "Autenticación", service: "Servicio", authentication_international: "Autenticación int.", marketing_lite: "Marketing lite", referral_conversion: "Desde anuncio" };
+// Colores por tipo de mensaje: tonos categóricos validados para daltonismo (orden fijo, no se reciclan)
+const CAT_COLOR = { marketing: "#257de0", utility: "#f47230", authentication: "#00b894", service: "#9a9384" };
+const moneyShort = v => v >= 1e6 ? "$" + (v / 1e6).toLocaleString("es-CO", { maximumFractionDigits: 1 }) + " M" : v >= 1e3 ? "$" + Math.round(v / 1e3).toLocaleString("es-CO") + " mil" : "$" + Math.round(v);
+// Gráfico de columnas (apiladas si hay varias series), dibujado con los datos del mes; tooltip al pasar el mouse o con el teclado
+function drawBillChart() {
+  const box = $("#bchart"), C = S.billChart; if (!box || !C) return;
+  const lg = $("#blgd"), tb = $("#btablebox");
+  if (C.loading || C.error) { box.innerHTML = `<div class="bchart-msg">${C.error ? "No se pudo consultar a Meta: " + esc(C.error) : "Consultando a Meta…"}</div>`; if (lg) lg.innerHTML = ""; if (tb) tb.innerHTML = ""; return; }
+  const W = Math.max(280, box.clientWidth), H = 230, L = 58, R = 8, T = 12, B = 26, pw = W - L - R, ph = H - T - B;
+  const sums = C.data.map(d => d.vals.reduce((s, v) => s + v, 0)), max = Math.max(...sums);
+  if (!max) { box.innerHTML = `<div class="bchart-msg">${C.series[0] && C.series[0].k === "Recibido" ? "Aún no hay ingresos pagados este mes. Cuando registres un pago, aparecerá aquí día por día." : "Sin datos de Meta para este mes."}</div>`; if (lg) lg.innerHTML = ""; if (tb) tb.innerHTML = ""; return; }
+  const isMoney = C.series[0] && C.series[0].k !== "Cobrados";
+  const step = (() => { if (!max) return 1; const raw = max / 3, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(m => m >= raw); })();
+  const top = Math.max(step * 3, step * Math.ceil(max / step)), y = v => T + ph - v / top * ph, slot = pw / C.data.length, bw = Math.max(3, Math.min(22, slot * .62));
+  const ticks = []; for (let v = 0; v <= top + 1e-9; v += step) ticks.push(v);
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), el = (n, at, parent = svg) => { const e = document.createElementNS(NS, n); for (const k in at) e.setAttribute(k, at[k]); parent.appendChild(e); return e; };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", `${C.series.map(s => s.k).join(", ")} por día`);
+  ticks.forEach(v => { el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: v ? "grid" : "base" }); const t = el("text", { x: L - 8, y: y(v) + 4, class: "ax", "text-anchor": "end" }); t.textContent = isMoney ? moneyShort(v) : Math.round(v); });
+  const xs = C.data.length > 20 ? [1, 5, 10, 15, 20, 25, C.data.length] : C.data.map(d => d.d);
+  C.data.forEach((d, i) => {
+    const cx = L + slot * i + slot / 2;
+    if (xs.includes(d.d)) { const t = el("text", { x: cx, y: H - 8, class: "ax", "text-anchor": "middle" }); t.textContent = d.d; }
+    let acc = 0; const segs = d.vals.map((v, si) => ({ v, si })).filter(s => s.v > 0);
+    segs.forEach((s, k) => { const y0 = y(acc), y1 = y(acc + s.v), last = k === segs.length - 1, gap = k ? 2 : 0; acc += s.v;
+      const h = Math.max(1, y0 - y1 - gap), x0 = cx - bw / 2, r = last ? Math.min(4, h, bw / 2) : 0, yt = y0 - gap - h;
+      el("path", { d: `M${x0},${y0 - gap} V${yt + r} Q${x0},${yt} ${x0 + r},${yt} H${x0 + bw - r} Q${x0 + bw},${yt} ${x0 + bw},${yt + r} V${y0 - gap} Z`, fill: C.series[s.si].color, class: "bar" }); });
+    const hit = el("rect", { x: L + slot * i, y: T, width: slot, height: ph, class: "hit", tabindex: d.future ? -1 : 0 });
+    hit.dataset.i = i;
+  });
+  box.replaceChildren(svg);
+  const tip = document.createElement("div"); tip.className = "btip"; tip.hidden = true; box.appendChild(tip);
+  const show = (i, ev) => { const d = C.data[i]; tip.replaceChildren();
+    const h = document.createElement("div"); h.className = "btip-h"; h.textContent = d.label; tip.appendChild(h);
+    C.series.forEach((s, si) => { const r = document.createElement("div"); r.className = "btip-r"; const k = document.createElement("i"); k.style.background = s.color;
+      const v = document.createElement("b"); v.textContent = C.fmt(d.vals[si]); const n = document.createElement("span"); n.textContent = s.k; r.append(k, v, n); tip.appendChild(r); });
+    if (C.series.length > 1) { const r = document.createElement("div"); r.className = "btip-t"; r.textContent = "Total: " + C.fmt(d.vals.reduce((x, v) => x + v, 0)); tip.appendChild(r); }
+    tip.hidden = false; const bx = box.getBoundingClientRect(), cx = L + slot * i + slot / 2;
+    tip.style.left = Math.min(Math.max(4, cx - tip.offsetWidth / 2), bx.width - tip.offsetWidth - 4) + "px"; tip.style.top = "0px";
+    $$(".hit", box).forEach(x => x.classList.toggle("on", +x.dataset.i === i)); };
+  $$(".hit", box).forEach(hb => { hb.onpointerenter = () => show(+hb.dataset.i); hb.onfocus = () => show(+hb.dataset.i); });
+  box.onpointerleave = () => { tip.hidden = true; $$(".hit.on", box).forEach(x => x.classList.remove("on")); };
+  if (lg) lg.innerHTML = C.series.length > 1 ? C.series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.k)}</span>`).join("") : "";
+  if (tb) tb.innerHTML = S.billTable ? `<div style="overflow:auto;max-height:260px;margin-top:8px"><table class="t mini"><thead><tr><th>Día</th>${C.series.map(s => `<th class="r">${esc(s.k)}</th>`).join("")}</tr></thead><tbody>${C.data.filter((d, i) => sums[i]).map(d => `<tr><td>${esc(d.label)}</td>${d.vals.map(v => `<td class="r tabnum">${esc(C.fmt(v))}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${C.series.length + 1}" class="muted">Sin datos este mes.</td></tr>`}</tbody></table></div>` : "";
+}
+const COST_HELP = { marketing: "Campañas e invitaciones con plantilla. Es el tipo más caro.", utility: "Avisos y recordatorios con plantilla (confirmaciones, cambios).", service: "Tus respuestas dentro de las 24 h después de que te escriben. Gratis.", authentication: "Códigos de verificación." };
+const bpct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const delta = (now, prev) => { if (!prev) return ""; const d = Math.round((now - prev) / prev * 100); return `<em class="bill-d ${d >= 0 ? "up" : "down"}">${d >= 0 ? "▲" : "▼"} ${Math.abs(d)}% vs. mes anterior</em>`; };
+const prevYm = ym => { const [y, m] = ym.split("-").map(Number); const d = new Date(y, m - 2, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+const nextYm = ym => { const [y, m] = ym.split("-").map(Number); const d = new Date(y, m, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+const payProduct = x => x.productId ? (byId(S.raw.products || S.products || [], x.productId) || {}).name || "" : "";
+const groupSum = (list, key) => { const g = {}; list.forEach(x => { const k = key(x) || "Sin especificar"; const o = g[k] || (g[k] = { k, n: 0, total: 0 }); o.n++; o.total += Number(x.monto) || 0; }); return Object.values(g).sort((a, b) => b.total - a.total); };
+const barRows = (rows, total, fmt = money) => rows.length ? rows.map(r => `<div class="bar-r"><div class="bar-l"><span>${esc(r.k)}</span><small>${r.n} ${r.n === 1 ? "pago" : "pagos"}</small></div>
+  <div class="bar-t"><i style="width:${Math.max(2, bpct(r.total, total))}%"></i></div><b class="tabnum">${fmt(r.total)}</b><small class="tabnum bar-p">${bpct(r.total, total)}%</small></div>`).join("") : '<p class="muted bar-empty">Sin datos este mes.</p>';
+function billCosts(ym) {
+  const c = (S.billCosts || {})[ym];
+  if (c === undefined) {
+    S.billCosts = { ...(S.billCosts || {}), [ym]: null };
+    const [a, b] = monthRange(ym);
+    if (a > Date.now()) { S.billCosts[ym] = { total: 0, mensajes: 0, gratis: 0, porTipo: {}, dias: [], moneda: "COP" }; return S.billCosts[ym]; }
+    fb.call("tienda", { accion: "costos", desde: a, hasta: Math.min(b, Date.now()) }).then(r => { S.billCosts[ym] = r; if (S.view === "facturacion") scheduleRender(); })
+      .catch(e => { S.billCosts[ym] = { error: errMsg(e) }; if (S.view === "facturacion") scheduleRender(); });
+  }
+  return (S.billCosts || {})[ym];
+}
+function viewFacturacion(el) {
+  const ym = S.billMonth || todayIso().slice(0, 7), pym = prevYm(ym), [a, b] = monthRange(ym), tab = S.billTab || "resumen";
+  const inMonth = (m) => { const [x, y] = monthRange(m); return (S.pagos || []).filter(p => (p.fecha || 0) >= x && (p.fecha || 0) < y); };
+  const pays = inMonth(ym).sort((x, y) => (y.fecha || 0) - (x.fecha || 0)), prevPays = inMonth(pym);
+  const paidL = pays.filter(x => x.estado !== "pendiente"), pendL = pays.filter(x => x.estado === "pendiente");
+  const total = l => l.reduce((s, x) => s + (Number(x.monto) || 0), 0);
+  const paid = total(paidL), pend = total(pendL), prevPaid = total(prevPays.filter(x => x.estado !== "pendiente"));
+  const cost = billCosts(ym), prevCost = billCosts(pym), okC = cost && !cost.error, costTotal = okC ? Math.round(cost.total) : null;
+  const monthName = new Date(a).toLocaleDateString("es-CO", { month: "long", year: "numeric" });
+  const people = new Set(paidL.map(x => x.contactId || x.contactName)).size;
+  const kpi = (cls, label, tip, value, sub, extra = "") => `<div class="bkpi ${cls}"><div class="bkpi-h"><span>${label}</span><i class="bkpi-i" tabindex="0" data-tip="${esc(tip)}" aria-label="${esc(tip)}">i</i></div><b class="tabnum">${value}</b>${extra}<p>${sub}</p></div>`;
+  const tiles = `<div class="bkpis">
+    ${kpi("t-in", "Recibido", "Suma de los pagos marcados como «Pagado» con fecha en este mes.", money(paid), paidL.length ? `${paidL.length} pagos de ${people} ${people === 1 ? "persona" : "personas"} · promedio ${money(Math.round(paid / paidL.length))} por pago` : "Aún no hay pagos registrados este mes.", delta(paid, prevPaid))}
+    ${kpi("", "Por cobrar", "Pagos registrados como «Pendiente»: personas que se comprometieron pero aún no han pagado.", money(pend), pendL.length ? `${pendL.length} ${pendL.length === 1 ? "pago pendiente" : "pagos pendientes"} · revísalos abajo` : "Nada pendiente.")}
+    ${kpi("t-out", "Costo de WhatsApp", "Lo que Meta te cobra por los mensajes de este número. Solo se cobran las plantillas (campañas, avisos); responder dentro de las 24 h es gratis.", costTotal == null ? (cost && cost.error ? "—" : "…") : money(costTotal),
+      okC ? `${cost.mensajes - (cost.gratis || 0)} mensajes cobrados · ${cost.gratis || 0} gratis` : cost && cost.error ? "No se pudo consultar a Meta." : "Consultando a Meta…", okC && prevCost && !prevCost.error ? delta(cost.total, prevCost.total) : "")}
+    ${kpi("net", "Balance", "Recibido menos lo que cobró WhatsApp. No incluye otros gastos.", money(Math.round(paid - (costTotal || 0))), paid && costTotal ? `WhatsApp fue ${costTotal / paid < .01 ? "menos del 1" : bpct(costTotal, paid)}% de lo recibido` : "Recibido − WhatsApp")}
+  </div>`;
+  const cats = okC ? Object.entries(cost.porTipo || {}).sort((x, y) => y[1].costo - x[1].costo) : [];
+  // Frases que explican el mes (lo que Meta llama "información destacada")
+  const tips = [];
+  const byConcept = groupSum(paidL, x => x.concepto || payProduct(x)), byMethod = groupSum(paidL, x => x.metodo);
+  if (paidL.length) tips.push(`Recibiste <b>${money(paid)}</b> en ${paidL.length} pagos.${byConcept[0] ? ` Lo que más entró fue <b>${esc(byConcept[0].k)}</b> (${bpct(byConcept[0].total, paid)}%).` : ""}`);
+  if (byMethod[0] && paidL.length > 1) tips.push(`El <b>${bpct(byMethod[0].total, paid)}%</b> llegó por <b>${esc(byMethod[0].k)}</b>.`);
+  if (prevPaid && paid) tips.push(`Comparado con el mes anterior (${money(prevPaid)}), recibiste <b>${paid >= prevPaid ? "más" : "menos"}</b>: ${paid >= prevPaid ? "+" : "−"}${money(Math.abs(paid - prevPaid))}.`);
+  if (pendL.length) tips.push(`Tienes <b>${money(pend)}</b> por cobrar a ${new Set(pendL.map(x => x.contactName)).size} ${pendL.length === 1 ? "persona" : "personas"}. Un recordatorio por WhatsApp suele bastar.`);
+  if (okC && cost.mensajes) { const mk = (cost.porTipo || {}).marketing; tips.push(`WhatsApp te cobró <b>${money(Math.round(cost.total))}</b>${mk && mk.costo ? `, casi todo por <b>${mk.mensajes - (mk.gratis || 0)} mensajes de marketing</b> (campañas)` : ""}. ${cost.gratis ? `<b>${cost.gratis} mensajes</b> salieron gratis porque respondiste dentro de las 24 h.` : ""}`); }
+  if (!tips.length) tips.push("Cuando registres pagos y envíes mensajes, aquí verás un resumen explicado de tu mes.");
+  const section = (title, desc, body, cls = "") => `<section class="card bsec ${cls}"><header><h3>${title}</h3>${desc ? `<p>${desc}</p>` : ""}</header>${body}</section>`;
+  const metric = S.billMetric || "ingresos";
+  const resumen = `
+    <section class="card bsec chart-card">
+      <header class="chart-h"><div><h3>Actividad día a día</h3><p>${metric === "ingresos" ? "Cuánto recibiste cada día (solo pagos marcados como pagados)." : metric === "costo" ? "Cuánto te cobró WhatsApp cada día, por tipo de mensaje." : "Cuántos mensajes contó Meta cada día: los que se cobran y los gratis."}</p></div>
+        <div class="metric-tabs" role="tablist">${[["ingresos", "Ingresos"], ["costo", "Costo de WhatsApp"], ["mensajes", "Mensajes"]].map(([k, t]) => `<button role="tab" aria-selected="${metric === k}" data-metric="${k}" class="${metric === k ? "on" : ""}">${t}</button>`).join("")}</div></header>
+      <div class="bchart" id="bchart"></div>
+      <div class="chart-foot"><div class="lgd" id="blgd"></div><button class="link" id="btable">${S.billTable ? "Ocultar tabla" : "Ver como tabla"}</button></div>
+      <div id="btablebox"></div>
+    </section>
+    <section class="card bsec insights"><header><h3>✨ Lo más importante del mes</h3></header><ul>${tips.map(t => `<li>${t}</li>`).join("")}</ul></section>
+    <div class="bill-grid">
+      ${section("¿De dónde vino el dinero?", "Ingresos pagados agrupados por concepto o producto.", barRows(byConcept, paid))}
+      ${section("¿Cómo te pagaron?", "Medio de pago de cada ingreso.", barRows(byMethod, paid))}
+      ${section("¿Cómo cobra WhatsApp?", "Meta cobra por cada plantilla que envías. Las respuestas dentro de las 24 h no cuestan.", okC ? (cats.length ? `<div class="wa-cats">${cats.map(([k, v]) => `<div class="wa-cat"><span class="key" style="background:${CAT_COLOR[k] || "#9a9384"}"></span><div><b>${esc(COST_CAT[k] || k)}</b><small>${esc(COST_HELP[k] || "")}</small></div><div class="r"><b class="tabnum">${money(Math.round(v.costo))}</b><small class="tabnum">${v.mensajes} msj${v.gratis ? ` · ${v.gratis} gratis` : ""}${v.mensajes - (v.gratis || 0) ? ` · ${money(Math.round(v.costo / (v.mensajes - (v.gratis || 0))))} c/u` : ""}</small></div></div>`).join("")}</div>` : '<p class="muted bar-empty">Sin mensajes este mes.</p>') : `<p class="muted bar-empty">${cost && cost.error ? esc(cost.error) : "Consultando a Meta…"}</p>`)}
+      ${section("Quiénes aportaron más", "Personas con más pagos este mes.", barRows(groupSum(paidL, x => x.contactName).slice(0, 6), paid))}
+      ${section("Pendientes por cobrar", "Toca uno para marcarlo como pagado.", pendL.length ? `<table class="t mini"><tbody>${pendL.map(x => `<tr data-pay="${x.id}" style="cursor:pointer"><td><b>${esc(x.contactName || "—")}</b><small class="muted d">${esc(x.concepto || "")} · ${new Date(x.fecha).toLocaleDateString("es-CO", { day: "numeric", month: "short" })}</small></td><td class="r tabnum"><b>${money(x.monto)}</b></td></tr>`).join("")}</tbody></table>` : '<p class="muted bar-empty">Nada pendiente. 🙌</p>')}
+    </div>`;
+  // Series del gráfico (una métrica a la vez: nunca dos escalas juntas)
+  const nDays = new Date(b - 1).getDate(), dayKey = d => `${ym}-${String(d).padStart(2, "0")}`;
+  const costDay = {}; if (okC) cost.dias.forEach(d => costDay[d.dia] = d);
+  const chartSeries = metric === "ingresos" ? [{ k: "Recibido", color: "#a8822f" }]
+    : metric === "costo" ? cats.filter(([, v]) => v.costo > 0).map(([k]) => ({ k: COST_CAT[k] || k, id: k, color: CAT_COLOR[k] || "#9a9384" }))
+    : [{ k: "Cobrados", id: "cob", color: "#257de0" }, { k: "Gratis", id: "gra", color: "#00b894" }];
+  const chartData = Array.from({ length: nDays }, (_, i) => { const d = i + 1, cd = costDay[dayKey(d)];
+    const vals = metric === "ingresos" ? [total(paidL.filter(x => new Date(x.fecha).getDate() === d))]
+      : metric === "costo" ? chartSeries.map(s => cd && cd.porTipo[s.id] ? cd.porTipo[s.id].costo : 0)
+      : [cd ? cd.mensajes - (cd.gratis || 0) : 0, cd ? cd.gratis || 0 : 0];
+    return { d, label: new Date(a + i * 864e5 + 432e5).toLocaleDateString("es-CO", { weekday: "short", day: "numeric", month: "short" }), vals, future: new Date(a).setDate(d) > Date.now() }; });
+  S.billChart = { series: chartSeries, data: chartData, fmt: metric === "mensajes" ? (v => `${Math.round(v)}`) : (v => money(Math.round(v))), loading: metric !== "ingresos" && !okC, error: metric !== "ingresos" && cost && cost.error };
+  // Ingresos (detalle con filtros)
+  const f = S.billF || {}, nq = norm(f.q || "");
+  const shown = pays.filter(x => (!f.metodo || x.metodo === f.metodo) && (!f.estado || (f.estado === "pendiente") === (x.estado === "pendiente"))
+    && (!nq || norm(`${x.contactName} ${x.concepto} ${x.nota} ${payProduct(x)}`).includes(nq)));
+  const methods = [...new Set(pays.map(x => x.metodo).filter(Boolean))];
+  const ingresos = `<div class="toolbar bill-filters"><input class="in" id="bfq" placeholder="Buscar persona, concepto o referencia" value="${esc(f.q || "")}">
+      <select class="in" id="bfm"><option value="">Todos los métodos</option>${methods.map(m => `<option ${f.metodo === m ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>
+      <select class="in" id="bfe"><option value="">Pagados y pendientes</option><option value="pagado" ${f.estado === "pagado" ? "selected" : ""}>Solo pagados</option><option value="pendiente" ${f.estado === "pendiente" ? "selected" : ""}>Solo pendientes</option></select></div>
+    ${shown.length ? `<div class="card" style="padding:0;overflow:auto"><table class="t bill-t"><thead><tr><th>Fecha</th><th>Persona</th><th>Concepto</th><th>Método</th><th>Referencia</th><th>Registró</th><th>Estado</th><th class="r">Monto</th></tr></thead><tbody>
+      ${shown.map(x => `<tr data-pay="${x.id}"><td class="tabnum nowrap">${new Date(x.fecha).toLocaleDateString("es-CO", { weekday: "short", day: "numeric", month: "short" })}</td>
+        <td><b>${esc(x.contactName || "—")}</b></td><td>${esc(x.concepto || "")}${payProduct(x) && payProduct(x) !== x.concepto ? `<small class="muted d">${esc(payProduct(x))}</small>` : ""}</td>
+        <td>${esc(x.metodo || "")}</td><td class="muted">${esc(x.nota || "")}</td><td class="muted">${esc(x.by || x.updatedBy || "")}</td>
+        <td>${x.estado === "pendiente" ? '<span class="tag k-orange">Pendiente</span>' : '<span class="tag k-green">Pagado</span>'}</td><td class="r tabnum"><b>${money(x.monto)}</b></td></tr>`).join("")}</tbody>
+      <tfoot><tr><td colspan="7">${shown.length} ${shown.length === 1 ? "registro" : "registros"}${shown.length !== pays.length ? ` de ${pays.length}` : ""} · pagado ${money(total(shown.filter(x => x.estado !== "pendiente")))} · pendiente ${money(total(shown.filter(x => x.estado === "pendiente")))}</td><td class="r tabnum"><b>${money(total(shown))}</b></td></tr></tfoot></table></div>`
+      : `<div class="empty"><p><b>${pays.length ? "Ningún pago coincide con el filtro." : `No hay pagos en ${esc(monthName)}.`}</b> ${pays.length ? "" : "Registra cada pago o inscripción con «+ Registrar pago»."}</p></div>`}`;
+  // Costos de WhatsApp (día a día por tipo)
+  const catKeys = okC ? Object.keys(cost.porTipo || {}).sort((x, y) => (cost.porTipo[y].costo - cost.porTipo[x].costo)) : [];
+  const costos = !cost ? `<div class="empty"><p>Consultando a Meta…</p></div>` : cost.error ? `<div class="empty"><p><b>No se pudo consultar a Meta.</b> ${esc(cost.error)}</p></div>`
+    : cost.dias.length ? `<div class="bill-cats">${catKeys.map(k => { const v = cost.porTipo[k]; return `<div class="bill-cat"><small>${esc(COST_CAT[k] || k)}</small><b class="tabnum">${money(Math.round(v.costo))}</b><span>${v.mensajes} mensajes${v.gratis ? ` · ${v.gratis} gratis` : ""}</span><em>${esc(COST_HELP[k] || "")}</em></div>`; }).join("")}</div>
+      <div class="card" style="padding:0;overflow:auto"><table class="t bill-t"><thead><tr><th>Día</th>${catKeys.map(k => `<th class="r">${esc(COST_CAT[k] || k)}</th>`).join("")}<th class="r">Gratis</th><th class="r">Mensajes</th><th class="r">Costo</th></tr></thead><tbody>
+      ${cost.dias.map(d => `<tr><td class="tabnum nowrap">${new Date(d.dia + "T12:00").toLocaleDateString("es-CO", { weekday: "short", day: "numeric", month: "short" })}</td>
+        ${catKeys.map(k => { const v = d.porTipo[k]; return `<td class="r tabnum">${v ? `${v.mensajes}<small class="muted d">${money(Math.round(v.costo))}</small>` : '<span class="muted">—</span>'}</td>`; }).join("")}
+        <td class="r tabnum">${d.gratis || 0}</td><td class="r tabnum">${d.mensajes}</td><td class="r tabnum"><b>${money(Math.round(d.costo))}</b></td></tr>`).join("")}</tbody>
+      <tfoot><tr><td>Total</td>${catKeys.map(k => `<td class="r tabnum">${cost.porTipo[k].mensajes}<small class="muted d">${money(Math.round(cost.porTipo[k].costo))}</small></td>`).join("")}<td class="r tabnum">${cost.gratis || 0}</td><td class="r tabnum">${cost.mensajes}</td><td class="r tabnum"><b>${money(Math.round(cost.total))}</b></td></tr></tfoot></table></div>
+      <p class="muted" style="font-size:12.5px;margin-top:8px">Valores en ${esc(cost.moneda)}, según Meta (pueden tardar unas horas en aparecer). En cada casilla: mensajes y, debajo, lo que costaron.</p>`
+    : `<div class="empty"><p><b>Sin cobros de WhatsApp en ${esc(monthName)}.</b> Responder dentro de las 24 h es gratis; solo se cobran las plantillas.</p></div>`;
+  el.innerHTML = `<div class="page" style="max-width:1200px">
+    <div class="page-head"><div><h1>Facturación</h1><span class="sub">Lo que entra (pagos de la comunidad) y lo que sale (lo que cobra WhatsApp), mes a mes.</span></div><span class="spacer"></span>
+      <div class="month-nav"><button class="iconbtn" id="billPrev" aria-label="Mes anterior">‹</button><input class="in" type="month" id="billM" value="${ym}"><button class="iconbtn" id="billNext" aria-label="Mes siguiente">›</button></div>
+      ${isAdmin() ? '<button class="btn" id="billXls">Exportar Excel</button>' : ""}<button class="btn primary" id="payNew">+ Registrar pago</button></div>
+    ${tiles}
+    <div class="segctl" style="margin:4px 0 12px">${[["resumen", "Resumen"], ["ingresos", `Ingresos · ${pays.length}`], ["costos", "Costos de WhatsApp"]].map(([k, t]) => `<button data-btab="${k}" class="${tab === k ? "on" : ""}">${t}</button>`).join("")}</div>
+    ${tab === "resumen" ? resumen : tab === "ingresos" ? ingresos : costos}
+  </div>`;
+  const setM = v => { S.billMonth = v; viewFacturacion(el); };
+  $("#billM").onchange = e => setM(e.target.value || todayIso().slice(0, 7));
+  $("#billPrev").onclick = () => setM(prevYm(ym)); $("#billNext").onclick = () => setM(nextYm(ym));
+  $("#payNew").onclick = () => openPago(null);
+  $$("[data-btab]", el).forEach(x => x.onclick = () => { S.billTab = x.dataset.btab; viewFacturacion(el); });
+  $$("[data-pay]", el).forEach(r => r.onclick = () => openPago(r.dataset.pay));
+  $$("[data-metric]", el).forEach(x => x.onclick = () => { S.billMetric = x.dataset.metric; viewFacturacion(el); });
+  if ($("#bchart")) { drawBillChart(); if ($("#btable")) $("#btable").onclick = () => { S.billTable = !S.billTable; viewFacturacion(el); };
+    if (!S.billRO) { S.billRO = new ResizeObserver(() => { if ($("#bchart")) drawBillChart(); }); } S.billRO.disconnect(); S.billRO.observe($("#bchart")); }
+  if ($("#bfq")) { $("#bfq").oninput = e => { S.billF = { ...f, q: e.target.value }; const pos = e.target.selectionStart; viewFacturacion(el); const i = $("#bfq"); i.focus(); i.setSelectionRange(pos, pos); };
+    $("#bfm").onchange = e => { S.billF = { ...f, metodo: e.target.value }; viewFacturacion(el); }; $("#bfe").onchange = e => { S.billF = { ...f, estado: e.target.value }; viewFacturacion(el); }; }
+  if ($("#billXls")) $("#billXls").onclick = () => {
+    if (typeof XLSX === "undefined") return info("No se pudo cargar el generador de Excel. Revisa tu conexión y recarga.");
+    const wb = XLSX.utils.book_new(), sheet = (name, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ "(vacío)": "" }]), name);
+    sheet("Ingresos", pays.map(x => ({ Fecha: new Date(x.fecha).toLocaleDateString("es-CO"), Persona: x.contactName || "", Concepto: x.concepto || "", Producto: payProduct(x), Método: x.metodo || "", Referencia: x.nota || "", Estado: x.estado === "pendiente" ? "Pendiente" : "Pagado", Monto: Number(x.monto) || 0, Registró: x.by || x.updatedBy || "" })));
+    sheet("Por concepto", groupSum(paidL, x => x.concepto || payProduct(x)).map(r => ({ Concepto: r.k, Pagos: r.n, Total: r.total, "%": bpct(r.total, paid) })));
+    sheet("Por método", groupSum(paidL, x => x.metodo).map(r => ({ Método: r.k, Pagos: r.n, Total: r.total, "%": bpct(r.total, paid) })));
+    if (okC) sheet("Costos WhatsApp", cost.dias.slice().reverse().flatMap(d => Object.entries(d.porTipo).map(([k, v]) => ({ Día: d.dia, Tipo: COST_CAT[k] || k, Mensajes: v.mensajes, Gratis: v.gratis || 0, Costo: Math.round(v.costo) }))));
+    sheet("Resumen", [{ Mes: monthName, Recibido: paid, "Por cobrar": pend, "Costo WhatsApp": costTotal || 0, Balance: Math.round(paid - (costTotal || 0)) }]);
+    XLSX.writeFile(wb, `Facturacion_DiasConDios_${ym}.xlsx`); toast("Excel descargado");
+  };
+}
+function openPago(id, preset) {
+  const m = $("#modal"), old = id ? byId(S.pagos || [], id) : null;
+  const x = old ? { ...old } : { fecha: Date.now(), contactId: "", contactName: "", concepto: "", productId: "", monto: "", metodo: "Nequi", estado: "pagado", nota: "", ...(preset || {}) };
+  const prods = shopProducts().filter(p => p.active !== false);
+  const people = S.contacts.slice().sort((p, q) => contactName(p).localeCompare(contactName(q))).slice(0, 3000);
+  const d = new Date(x.fecha), dIso = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  m.innerHTML = `<form id="pyf" style="width:min(560px,calc(100vw - 24px))"><div class="mh"><h2>${id ? "Pago" : "Registrar pago"}</h2><button class="iconbtn" type="button" id="pyx" aria-label="Cerrar">✕</button></div>
+    <div class="mb" style="display:grid;gap:10px">
+      <div><label class="lb" for="pyp">Persona</label><input class="in" id="pyp" list="pypl" value="${esc(x.contactName)}" placeholder="Escribe el nombre" autocomplete="off"><datalist id="pypl">${people.map(c => `<option value="${esc(contactName(c))}">`).join("")}</datalist></div>
+      ${prods.length ? `<div><label class="lb" for="pypr">Producto (opcional)</label><select class="in" id="pypr"><option value="">— Sin producto —</option>${prods.map(p => `<option value="${p.id}" ${p.id === x.productId ? "selected" : ""}>${esc(p.name)} · ${money(p.priceRetail)}</option>`).join("")}</select></div>` : ""}
+      <div><label class="lb" for="pyc">Concepto</label><input class="in" id="pyc" required value="${esc(x.concepto)}" placeholder="Inscripción al retiro, donación, libro…"></div>
+      <div class="grid2"><div><label class="lb" for="pym">Monto (COP)</label><input class="in" id="pym" type="number" min="0" step="100" required value="${esc(x.monto)}"></div>
+        <div><label class="lb" for="pyd">Fecha</label><input class="in" id="pyd" type="date" value="${dIso}"></div></div>
+      <div class="grid2"><div><label class="lb" for="pymt">Método</label><select class="in" id="pymt">${BILL_METHODS.map(v => `<option ${v === x.metodo ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+        <div><label class="lb" for="pye">Estado</label><select class="in" id="pye"><option value="pagado" ${x.estado !== "pendiente" ? "selected" : ""}>Pagado</option><option value="pendiente" ${x.estado === "pendiente" ? "selected" : ""}>Pendiente por cobrar</option></select></div></div>
+      <div><label class="lb" for="pyn">Nota</label><input class="in" id="pyn" value="${esc(x.nota || "")}" placeholder="Número de comprobante, referencia…"></div>
+    </div>
+    <div class="mf">${id && isAdmin() ? '<button class="btn danger" type="button" id="pydel">Eliminar</button>' : ""}<span class="spacer"></span><button class="btn" type="button" id="pyc2">Cancelar</button><button class="btn primary">Guardar</button></div></form>`;
+  $("#pyx").onclick = $("#pyc2").onclick = () => m.close();
+  if ($("#pypr")) $("#pypr").onchange = e => { const p = byId(S.products, e.target.value); if (!p) return; if (!$("#pyc").value.trim()) $("#pyc").value = p.name; if (!$("#pym").value) $("#pym").value = p.priceRetail || ""; };
+  if ($("#pydel")) $("#pydel").onclick = async () => { if (!await ask("¿Eliminar este pago del registro?", "Eliminar")) return; await fb.remove("pagos/" + id); m.close(); toast("Pago eliminado"); };
+  $("#pyf").onsubmit = async e => {
+    e.preventDefault();
+    const name = $("#pyp").value.trim(), c = S.contacts.find(k => contactName(k) === name);
+    const [yy, mm, dd] = $("#pyd").value.split("-").map(Number);
+    const data = { contactName: name, contactId: c ? c.id : (name === x.contactName ? x.contactId || "" : ""), concepto: $("#pyc").value.trim(), productId: $("#pypr") ? $("#pypr").value : "",
+      monto: Math.round(Number($("#pym").value) || 0), fecha: yy ? new Date(yy, mm - 1, dd, 12).getTime() : Date.now(), metodo: $("#pymt").value, estado: $("#pye").value, nota: $("#pyn").value.trim(), updatedAt: Date.now(), updatedBy: S.me.name };
+    try { id ? await fb.set("pagos/" + id, data) : await fb.add("pagos", { ...data, createdAt: Date.now(), by: S.me.name }); m.close(); toast("Pago guardado"); }
+    catch (er) { toast(errMsg(er)); }
+  };
+  m.showModal();
+}
+
+
+// ===== Respuestas rápidas: textos guardados que se insertan en el chat (botón del rayo o escribiendo "/") =====
+const fillQuick = (t, c) => String(t || "").replace(/\{nombre\}/gi, (contactName(c) || "").split(" ")[0] || "");
+function bindQuickReplies(c) {
+  const box = $("#ctext"), pop = $("#qrpop");
+  const show = q => {
+    const nq = norm(q || ""), list = (S.quickReplies || []).filter(r => !nq || norm(r.atajo + " " + r.texto).includes(nq)).slice(0, 8);
+    pop.innerHTML = list.length ? list.map((r, i) => `<button type="button" data-qr-i="${(S.quickReplies || []).indexOf(r)}"><b>/${esc(r.atajo)}</b><span>${esc(r.texto.slice(0, 140))}</span></button>`).join("")
+      : `<p>${(S.quickReplies || []).length ? "Ninguna respuesta con ese atajo." : "Aún no tienes respuestas rápidas."}${isAdmin() ? ' <a href="#respuestas">Crear respuestas</a>' : ""}</p>`;
+    pop.hidden = false;
+    $$("[data-qr-i]", pop).forEach(b => b.onmousedown = e => { e.preventDefault();
+      const t = fillQuick(S.quickReplies[+b.dataset.qrI].texto, c); box.value = t; setDraft(c, t); pop.hidden = true; box.focus(); box.dispatchEvent(new Event("input")); });
+  };
+  $("#cquick").onclick = () => pop.hidden ? show("") : (pop.hidden = true);
+  box.addEventListener("input", () => { const v = box.value; if (/^\/\S*$/.test(v)) show(v.slice(1)); else if (!pop.hidden && v.startsWith("/") === false && document.activeElement === box) pop.hidden = true; });
+  if (!S.qrOutside) { S.qrOutside = true; document.addEventListener("mousedown", e => { const pp = $("#qrpop"); if (pp && !pp.hidden && !e.target.closest("#qrpop,#cquick,#ctext")) pp.hidden = true; }); }
+}
+function viewRespuestas(el) {
+  const list = (S.quickReplies || []).map(r => ({ ...r })), adm = isAdmin();
+  el.innerHTML = `<div class="page" style="max-width:860px">
+    <div class="page-head"><div><h1>Respuestas rápidas</h1><span class="sub">Textos que usas seguido. En el chat toca el rayo o escribe <b>/</b> y el atajo. <b>{nombre}</b> se cambia por el nombre de la persona.</span></div></div>
+    <div class="card" style="padding:0">
+      <div id="qrRows">${list.map((r, i) => qrRow(r, i, adm)).join("") || '<div class="empty" style="margin:0"><p>Aún no hay respuestas. Crea la primera abajo.</p></div>'}</div>
+      ${adm ? `<div class="qr-add"><button class="btn" id="qrAdd">+ Agregar respuesta</button><span class="spacer"></span><button class="btn primary" id="qrSave">Guardar cambios</button></div>` : ""}
+    </div>
+    ${list.length ? "" : `<p class="muted" style="font-size:12.5px;margin-top:10px">Ideas: <b>/plan</b> con el enlace del plan de lectura, <b>/gracias</b>, <b>/horario</b>, <b>/pago</b> con tu Nequi.</p>`}
+  </div>`;
+  if (!adm) return;
+  const read = () => $$(".qr-row", el).map(r => ({ atajo: r.querySelector("[data-a]").value.trim().replace(/^\/+/, "").replace(/\s+/g, "-").toLowerCase(), texto: r.querySelector("[data-t]").value.trim() })).filter(r => r.atajo && r.texto);
+  $("#qrAdd").onclick = () => { const rows = $("#qrRows"); if (rows.querySelector(".empty")) rows.innerHTML = ""; rows.insertAdjacentHTML("beforeend", qrRow({ atajo: "", texto: "" }, rows.children.length, true)); bindDel(); rows.lastElementChild.querySelector("[data-a]").focus(); };
+  const bindDel = () => $$("[data-qr-del]", el).forEach(b => b.onclick = () => b.closest(".qr-row").remove());
+  bindDel();
+  $("#qrSave").onclick = async () => {
+    const lista = read(), dup = lista.map(r => r.atajo).find((a, i, all) => all.indexOf(a) !== i);
+    if (dup) return toast(`El atajo /${dup} está repetido.`);
+    try { await fb.set("settings/respuestas", { lista: lista.slice(0, 200), updatedAt: Date.now() }); toast("Respuestas guardadas"); } catch (e) { toast(errMsg(e)); }
+  };
+}
+const qrRow = (r, i, adm) => `<div class="qr-row"><div class="qr-a"><span>/</span><input class="in" data-a value="${esc(r.atajo)}" placeholder="atajo" maxlength="30" ${adm ? "" : "disabled"}></div>
+  <textarea class="in" data-t rows="2" maxlength="4000" placeholder="Hola {nombre}, …" ${adm ? "" : "disabled"}>${esc(r.texto)}</textarea>${adm ? `<button class="iconbtn" type="button" data-qr-del aria-label="Quitar" title="Quitar">✕</button>` : ""}</div>`;
+
+// ===== Enviar un archivo desde el chat (PDF, Word, Excel, foto): se sube y se manda por WhatsApp =====
+async function sendFile(c, f) {
+  if (f.size > 7 * 1024 * 1024) return toast("El archivo pesa más de 7 MB.");
+  const cap = ($("#ctext") || {}).value || "";
+  if (!await ask(`¿Enviar «${f.name}» a ${contactName(c)}?${cap.trim() ? " El texto que escribiste va como mensaje del archivo." : ""}`, "Enviar")) return;
+  toast("Subiendo el archivo…");
+  try {
+    const b64 = await new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = () => bad(new Error("No se pudo leer el archivo.")); r.readAsDataURL(f); });
+    const up = await fb.call("tienda", { accion: "archivo", archivo: b64, nombre: f.name });
+    await fb.call("sendMessage", { contactId: c.id, text: cap.trim(), ...(up.imagen ? { image: up.url } : { document: { url: up.url, filename: up.filename } }) });
+    if (cap.trim()) { setDraft(c, ""); if ($("#ctext")) $("#ctext").value = ""; }
+    toast(up.imagen ? "Foto enviada" : "Archivo enviado");
+  } catch (e) { toast(/VENTANA_CERRADA/.test(errMsg(e)) ? "La ventana de 24 h está cerrada." : "No se pudo enviar: " + errMsg(e)); }
+}
+
+const WA_VERTICALS = [["NONPROFIT", "Organización sin ánimo de lucro"], ["EDU", "Educación"], ["EVENT_PLAN", "Eventos"], ["PROF_SERVICES", "Servicios profesionales"], ["RETAIL", "Tienda"], ["ENTERTAIN", "Entretenimiento"], ["OTHER", "Otra"]];
+function waProfileForm() {
+  const p = S.waFoto || {}, web = p.websites || [], loaded = "about" in p;
+  return `<form id="wpf" class="wpf">
+    ${loaded ? "" : '<p class="muted" style="margin:0 0 8px;font-size:12.5px">Cargando el perfil actual desde WhatsApp…</p>'}
+    <div><label class="lb" for="wpAbout">Info (frase corta bajo tu nombre)</label><input class="in" id="wpAbout" maxlength="139" value="${esc(p.about || "")}" placeholder="Cada día más cerca de Dios 🙏"></div>
+    <div><label class="lb" for="wpDesc">Descripción</label><textarea class="in" id="wpDesc" rows="3" maxlength="512" placeholder="Qué es Días con Dios y cómo acompañan a la comunidad">${esc(p.description || "")}</textarea></div>
+    <div class="grid2"><div><label class="lb" for="wpVert">Categoría</label><select class="in" id="wpVert"><option value="">—</option>${WA_VERTICALS.map(([k, t]) => `<option value="${k}" ${p.vertical === k ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+      <div><label class="lb" for="wpMail">Correo</label><input class="in" id="wpMail" type="email" maxlength="128" value="${esc(p.email || "")}"></div></div>
+    <div><label class="lb" for="wpAddr">Dirección</label><input class="in" id="wpAddr" maxlength="256" value="${esc(p.address || "")}"></div>
+    <div class="grid2"><div><label class="lb" for="wpWeb1">Sitio web</label><input class="in" id="wpWeb1" type="url" value="${esc(web[0] || "")}" placeholder="https://diascondios.web.app"></div>
+      <div><label class="lb" for="wpWeb2">Otro enlace</label><input class="in" id="wpWeb2" type="url" value="${esc(web[1] || "")}" placeholder="https://diascondios.web.app/tienda.html"></div></div>
+    <div class="chrow"><small class="muted" style="flex:1">Es lo que ve la gente al tocar tu nombre en WhatsApp. El nombre visible se cambia en Meta.</small><button class="btn primary" id="wpfok" ${loaded ? "" : "disabled"}>Guardar perfil</button></div>
+  </form>`;
+}
+
+
+// ======================= Inicio: tablero del día (paneles flotantes) =======================
+// Línea suave con área para las tarjetas de cifras (una sola serie, sin ejes)
+function sparkSvg(vals, label) {
+  const W = 260, H = 56, max = Math.max(1, ...vals), n = vals.length;
+  const pts = vals.map((v, i) => [n > 1 ? i / (n - 1) * W : W / 2, H - 6 - v / max * (H - 14)]);
+  const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}"><defs><linearGradient id="spg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c9a45c" stop-opacity=".32"/><stop offset="1" stop-color="#c9a45c" stop-opacity="0"/></linearGradient></defs>
+    <path d="${line} L${W} ${H} L0 ${H} Z" fill="url(#spg)"/><path d="${line}" fill="none" stroke="#b28c4b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function viewInicio(el) {
+  const now = Date.now(), DAY = 864e5, t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const items = allTasks(), open = items.filter(i => i.win.open);
+  const first = (S.me.name || "").split(" ")[0], h = new Date().getHours();
+  const hello = h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
+  const fmtDay = t0.toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
+  // Personas que escribieron: últimos 7 días contra los 7 anteriores (según su último mensaje)
+  const wrote = S.contacts.filter(c => c.lastInboundAt);
+  const week = wrote.filter(c => c.lastInboundAt >= now - 7 * DAY).length, prevWeek = wrote.filter(c => c.lastInboundAt < now - 7 * DAY && c.lastInboundAt >= now - 14 * DAY).length;
+  const days14 = Array.from({ length: 14 }, (_, i) => { const a = t0.getTime() - (13 - i) * DAY; return wrote.filter(c => c.lastInboundAt >= a && c.lastInboundAt < a + DAY).length; });
+  const dw = prevWeek ? Math.round((week - prevWeek) / prevWeek * 100) : null;
+  // Dinero del mes (Facturación)
+  const ym = todayIso().slice(0, 7), [ma] = monthRange(ym), pays = (S.pagos || []).filter(x => (x.fecha || 0) >= ma);
+  const paid = pays.filter(x => x.estado !== "pendiente"), pend = pays.filter(x => x.estado === "pendiente");
+  const sum = l => l.reduce((s2, x) => s2 + (Number(x.monto) || 0), 0), dom = new Date().getDate();
+  let acc = 0; const cum = Array.from({ length: dom }, (_, i) => (acc += sum(paid.filter(x => new Date(x.fecha).getDate() === i + 1))));
+  // Agenda: vencidos y de hoy
+  const t = todayIso(), ag = S.contacts.filter(c => c.nextDate && c.nextDate <= t && !c.archived).sort((a, b) => a.nextDate.localeCompare(b.nextDate));
+  // Embudo de Días con Dios
+  const pipe = viewPipes()[0] || pipes()[0], inPipe = S.contacts.filter(c => (c.pipeline || "ventas") === pipe.id && !c.archived);
+  const stages = pipe.stages.filter(st => st !== "Perdido").map(st => ({ st, n: inPipe.filter(c => (c.stage || pipe.stages[0]) === st).length }));
+  const smax = Math.max(1, ...stages.map(x => x.n));
+  const avs = open.slice(0, 4).map(i => `<span class="avatar c" style="${avColor(contactName(i.c))}">${esc((contactName(i.c) || "?")[0].toUpperCase())}</span>`).join("");
+  const firstOpen = open[0];
+  el.innerHTML = `<div class="inicio">
+    <header class="in-head"><div><h1>${hello}${first ? ", " + esc(first) : ""}</h1><p>${fmtDay.charAt(0).toUpperCase() + fmtDay.slice(1)}</p></div></header>
+    <div class="in-grid">
+      <section class="in-card in-hero"><small>AHORA MISMO</small>
+        <h2>${open.length ? `${open.length} ${open.length === 1 ? "persona espera" : "personas esperan"}<br>tu respuesta` : items.length ? `${items.length} ${items.length === 1 ? "pendiente" : "pendientes"}<br>para hoy` : "Todo al día 🙌"}</h2>
+        <p>${firstOpen && !firstOpen.win.nolimit ? `La ventana de ${esc(contactName(firstOpen.c).split(" ")[0])} cierra en ${shortLeft(firstOpen.win.closesAt - now)}.` : items.length ? "Revisa tus seguimientos del día." : "No hay chats esperando respuesta."}</p>
+        ${avs ? `<div class="in-avs">${avs}</div>` : ""}
+        <button class="in-gold" data-go2="hoy">${items.length ? "Responder ahora" : "Ver Hoy"} ${icon("send")}</button></section>
+      <section class="in-card in-stat"><small>Te escribieron esta semana</small><b class="tabnum">${week}</b>
+        <span class="${dw == null ? "" : dw >= 0 ? "up" : "down"}">${dw == null ? "personas en los últimos 7 días" : prevWeek < 10 ? `${week >= prevWeek ? "▲" : "▼"} ${prevWeek} la semana pasada` : `${dw >= 0 ? "▲" : "▼"} ${Math.abs(dw)}% vs. semana pasada`}</span>${sparkSvg(days14, "Personas que escribieron por día, últimos 14 días")}<em>Últimos 14 días</em></section>
+      <section class="in-card in-stat" data-go2="facturacion" style="cursor:pointer"><small>Recibido en ${new Date().toLocaleDateString("es-CO", { month: "long" })}</small><b class="tabnum">${money(sum(paid))}</b>
+        <span class="${paid.length ? "up" : ""}">${paid.length ? `${paid.length} ${paid.length === 1 ? "pago" : "pagos"}` : "Sin pagos registrados"}${pend.length ? ` · ${money(sum(pend))} por cobrar` : ""}</span>${sparkSvg(cum.length > 1 ? cum : [0, ...cum], "Recibido acumulado en el mes")}<em>Acumulado del mes</em></section>
+      <section class="in-card"><div class="in-ct"><h3>Pendientes</h3><button class="link" data-go2="hoy">Ver todos</button></div>
+        ${items.slice(0, 5).map(i => { const left = i.win.open && !i.win.nolimit ? i.win.closesAt - now : 0; return `<button class="in-li" data-pend="${i.c.id}"><span class="avatar c" style="${avColor(contactName(i.c))}">${esc((contactName(i.c) || "?")[0].toUpperCase())}</span>
+          <span class="in-li-m"><b>${esc(contactName(i.c))}</b><small>${i.task.kind === "responder" && i.c.lastMessage ? "“" + esc(i.c.lastMessage) + "”" : esc(i.task.title)}</small></span>
+          <span class="in-li-r ${left && left < 3 * 3600e3 ? "urgent" : ""}">${left ? "cierra " + shortLeft(left) : i.c.lastInboundAt ? ago(i.c.lastInboundAt) : ""}</span></button>`; }).join("") || '<p class="in-empty">Nada pendiente. ¡Bien hecho!</p>'}</section>
+      <section class="in-card"><div class="in-ct"><h3>Agenda de hoy</h3><button class="link" data-go2="agenda">Abrir</button></div>
+        ${ag.slice(0, 5).map(c => `<button class="in-ev" data-ct="${c.id}"><span class="in-ev-h ${c.nextDate < t ? "late" : ""}">${c.nextDate < t ? "Vencido" : "Hoy"}</span><i></i><span class="in-li-m"><b>${esc(contactName(c))}</b><small>${esc(c.nextAction || "Seguimiento")}</small></span></button>`).join("") || '<p class="in-empty">Sin seguimientos para hoy. Usa «Recordar en…» en Hoy para programarlos.</p>'}</section>
+      <section class="in-card"><div class="in-ct"><h3>Embudo</h3><button class="link" data-go2="embudo">${inPipe.length.toLocaleString("es-CO")} personas</button></div>
+        <div class="in-fn">${stages.map(x => `<div title="${esc(x.st)}: ${x.n}"><span>${esc(x.st)}</span><i><b style="width:${Math.max(x.n ? 3 : 0, Math.round(x.n / smax * 100))}%"></b></i><em class="tabnum">${x.n.toLocaleString("es-CO")}</em></div>`).join("")}</div></section>
+    </div></div>`;
+  $$("[data-go2]", el).forEach(b => b.onclick = () => go(b.dataset.go2));
+  $$("[data-pend]", el).forEach(b => b.onclick = () => go("hoy", b.dataset.pend));
+  $$("[data-ct]", el).forEach(b => b.onclick = () => openContact(b.dataset.ct));
 }

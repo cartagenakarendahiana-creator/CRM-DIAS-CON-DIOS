@@ -1,10 +1,11 @@
-/* Chat web de House Chat · Casa Dorada
-   Pega en tu página:  <script src="https://crm-casa-dorada.web.app/widget.js" defer></script>
+/* Chat web de Días con Dios
+   Pega en tu página:  <script src="https://diascondios.web.app/widget.js" defer></script>
    Los mensajes llegan a Conversaciones en el CRM y la asesora virtual puede responderlos. */
 (function () {
   if (window.__houseChat) return; window.__houseChat = true;
   var me = document.currentScript || document.querySelector('script[src*="widget.js"]');
   var API = new URL("/api/webchat", me ? me.src : location.href).href;
+  var LOGO = new URL("/logo-dcd-180.png", me ? me.src : location.href).href;
   var KEY = "housechat_sid", NAMEKEY = "housechat_name";
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   var sid = store(KEY);
@@ -27,10 +28,10 @@
     '.panel.on{display:flex}' +
     '.head{background:var(--c);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}' +
     '.head b{font-size:15px;display:block}.head small{opacity:.85;font-size:12px}.head .x{margin-left:auto;background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer;padding:4px 8px}' +
-    '.dot{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-weight:700}' +
-    '.body{flex:1;overflow:auto;padding:14px;background:#efeae2;display:flex;flex-direction:column;gap:6px}' +
+    '.dot{width:38px;height:38px;border-radius:50%;background:#121212 url(' + LOGO + ') center/cover no-repeat;box-shadow:0 0 0 2px rgba(255,255,255,.35);flex:none}' +
+    '.body{flex:1;overflow:auto;padding:14px;background:#f4ede1;display:flex;flex-direction:column;gap:6px}' +
     '.m{max-width:80%;padding:7px 10px;border-radius:10px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 1px .5px rgba(0,0,0,.13);color:#111b21}' +
-    '.m.in{align-self:flex-end;background:#d9fdd3}.m.out{align-self:flex-start;background:#fff}' +
+    '.m.in{align-self:flex-end;background:#f1e3c8}.m.out{align-self:flex-start;background:#fff}' +
     '.m small{display:block;font-size:11px;color:#667781;margin-top:2px;text-align:right}.m .by{font-size:12px;font-weight:600;color:var(--c);display:block;margin-bottom:2px}' +
     '.foot{display:flex;gap:8px;padding:10px;border-top:1px solid #eee;background:#f7f7f7}' +
     '.foot textarea{flex:1;resize:none;border:1px solid #ddd;border-radius:20px;padding:9px 14px;font-size:14px;max-height:100px;outline:none}' +
@@ -45,11 +46,11 @@
     '.tease b{display:block;font-size:12px;color:var(--c);margin-bottom:2px}.tease .tx{position:absolute;top:4px;right:6px;border:0;background:transparent;color:#999;font-size:16px;cursor:pointer;padding:2px 6px}' +
     '@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}' +
     '</style>' +
-    '<div class="panel" part="panel"><div class="head"><div class="dot">CD</div><div><b class="t"></b><small>Respondemos en minutos</small></div><button class="x" aria-label="Cerrar">×</button></div>' +
+    '<div class="panel" part="panel"><div class="head"><div class="dot">DD</div><div><b class="t"></b><small>Respondemos en minutos</small></div><button class="x" aria-label="Cerrar">×</button></div>' +
     '<div class="body" role="log" aria-live="polite"></div>' +
     '<form class="ask" style="display:none"><p>Para atenderte mejor, cuéntanos:</p><input name="n" placeholder="Tu nombre" required maxlength="80"><input name="p" placeholder="Tu celular (opcional)" inputmode="tel" maxlength="20"><button>Empezar chat</button></form>' +
     '<form class="foot"><textarea rows="1" placeholder="Escribe un mensaje" maxlength="1000"></textarea><button aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/></svg></button></form>' +
-    '<div class="brand">House Chat</div></div>' +
+    '<div class="brand"><img src="' + LOGO + '" alt="Días con Dios" style="height:18px;width:18px;border-radius:50%;vertical-align:middle;margin-right:5px">Días con Dios</div></div>' +
     '<div class="tease" role="status"><button class="tx" aria-label="Cerrar">×</button><b class="tt"></b><span class="tm"></span></div>' +
     '<button class="fab" aria-label="Abrir chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span class="badge"></span></button>';
   var $ = function (s) { return root.querySelector(s); };
@@ -114,9 +115,9 @@
 
   fetch(API + "?cfg=1").then(function (r) { return r.json(); }).then(function (c) {
     if (!c.on) return;
-    cfg = c; host.style.setProperty("--c", c.color || "#0f7a4c"); root.host && root.host.style.setProperty("--c", c.color || "#0f7a4c");
+    cfg = c; host.style.setProperty("--c", c.color || "#8a6a35"); root.host && root.host.style.setProperty("--c", c.color || "#8a6a35");
     $(".t").textContent = c.title || "Chat";
-    $(".dot").textContent = (c.title || "Chat").trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase();
+    $(".dot").textContent = ""; // el logo de Días con Dios va como fondo
     document.body.appendChild(host); draw(); poll(); schedule(); startFunnel();
   }).catch(function () {});
 })();

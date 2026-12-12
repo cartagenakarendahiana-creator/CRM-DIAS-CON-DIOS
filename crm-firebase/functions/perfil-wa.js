@@ -11,9 +11,22 @@ module.exports = ({ GRAPH, fetchImpl = fetch }) => {
   const auth = token => ({ Authorization: "Bearer " + token });
   // Foto actual (enlace temporal de Meta) y datos públicos del perfil
   async function ver({ token, phoneId }) {
-    const j = await call(`${GRAPH}/${phoneId}/whatsapp_business_profile?fields=profile_picture_url,about,description`, { headers: auth(token) });
+    const j = await call(`${GRAPH}/${phoneId}/whatsapp_business_profile?fields=profile_picture_url,about,description,address,email,websites,vertical`, { headers: auth(token) });
     const p = (j.data || [])[0] || {};
-    return { foto: p.profile_picture_url || "", about: p.about || "" };
+    return { foto: p.profile_picture_url || "", about: p.about || "", description: p.description || "", address: p.address || "", email: p.email || "",
+      websites: p.websites || [], vertical: p.vertical || "" };
+  }
+  // Datos del perfil del negocio (lo que la gente ve al tocar el nombre en WhatsApp)
+  const VERTICALS = ["UNDEFINED", "OTHER", "AUTO", "BEAUTY", "APPAREL", "EDU", "ENTERTAIN", "EVENT_PLAN", "FINANCE", "GROCERY", "GOVT", "HOTEL", "HEALTH", "NONPROFIT", "PROF_SERVICES", "RETAIL", "TRAVEL", "RESTAURANT", "ALCOHOL", "ONLINE_GAMBLING", "PHYSICAL_GAMBLING", "OTC_DRUGS"];
+  async function guardar({ token, phoneId, datos = {} }) {
+    const s = (v, n) => String(v || "").trim().slice(0, n);
+    const body = { messaging_product: "whatsapp", about: s(datos.about, 139), description: s(datos.description, 512), address: s(datos.address, 256), email: s(datos.email, 128),
+      websites: (Array.isArray(datos.websites) ? datos.websites : []).map(w => s(w, 256)).filter(w => /^https?:\/\/\S+$/.test(w)).slice(0, 2) };
+    if (body.email && !/^\S+@\S+\.\S+$/.test(body.email)) throw new Error("El correo no es válido.");
+    if (!body.about) delete body.about; // Meta no acepta el "Info" vacío
+    if (VERTICALS.includes(datos.vertical)) body.vertical = datos.vertical;
+    await call(`${GRAPH}/${phoneId}/whatsapp_business_profile`, { method: "POST", headers: { ...auth(token), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return ver({ token, phoneId });
   }
   async function cambiar({ token, phoneId, buf, mime }) {
     if (!/^image\/(jpeg|png)$/.test(mime)) throw new Error("La foto debe ser JPG o PNG.");
@@ -28,5 +41,5 @@ module.exports = ({ GRAPH, fetchImpl = fetch }) => {
       body: JSON.stringify({ messaging_product: "whatsapp", profile_picture_handle: sent.h }) });
     return ver({ token, phoneId }).catch(() => ({ foto: "" }));
   }
-  return { ver, cambiar };
+  return { ver, cambiar, guardar };
 };

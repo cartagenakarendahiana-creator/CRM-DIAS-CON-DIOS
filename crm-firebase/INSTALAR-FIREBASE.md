@@ -1,4 +1,4 @@
-# Instalar el CRM Casa Dorada en Firebase
+# Instalar el CRM Días con Dios en Firebase
 
 La instalación tiene dos fases. La **fase 1** deja el CRM funcionando hoy, gratis, con todo menos WhatsApp dentro del CRM. La **fase 2** conecta WhatsApp y depende de Meta, que puede tardar días en verificar tu empresa.
 
@@ -257,16 +257,18 @@ Todo se configura en **Integraciones › Aplicaciones**, y cada tarjeta trae los
 - **Siigo:** necesitas la credencial de la API (usuario, clave de acceso y Partner-ID) y los identificadores del comprobante de factura, la forma de pago y el IVA. El contacto debe tener cédula o NIT en su ficha y cada producto su referencia de Siigo. Te recomendamos probar primero con una factura de prueba.
 - **Mastershop:** sus pedidos llegan a través de tu tienda Shopify. Conecta Shopify y activa Mastershop.
 
-## Dirección corta: housechat.web.app
+## Direcciones: diascondios.web.app
 
-El CRM se publica en dos direcciones a la vez: **https://housechat.web.app** y la original (https://crm-casa-dorada.web.app), para que no se dañen los enlaces ya configurados en Meta o Shopify. La dirección corta se crea una sola vez:
+La dirección principal es **https://diascondios.web.app**. El CRM se publica también en las antiguas (https://housechat.web.app y https://crm-casa-dorada.web.app) para que no se dañen enlaces ya guardados. Una dirección nueva se crea una sola vez:
 
 ```bash
-firebase hosting:sites:create housechat
+firebase hosting:sites:create diascondios
 firebase deploy --only hosting
 ```
 
-Luego, en la consola de Firebase › Authentication › Configuración › **Dominios autorizados**, agrega `housechat.web.app`.
+Luego, en la consola de Firebase › Authentication › Configuración › **Dominios autorizados**, se agrega `diascondios.web.app` (ya hecho).
+
+El identificador interno del proyecto (`crm-casa-dorada`) no se puede cambiar en Google; no lo ve nadie fuera de la consola.
 
 ## Publicación automática desde GitHub
 

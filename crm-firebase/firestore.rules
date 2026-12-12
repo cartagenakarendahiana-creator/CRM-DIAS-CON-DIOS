@@ -38,6 +38,7 @@ service cloud.firestore {
     match /orders/{id} { allow read, create, update: if member(); allow delete: if isAdmin(); }
     match /counters/{id} { allow read, write: if member(); }
     match /products/{id} { allow read: if member(); allow write: if isAdmin(); }
+    match /pagos/{id} { allow read, create, update: if member(); allow delete: if isAdmin(); }
     match /templates/{id} { allow read: if member(); allow write: if isAdmin(); }
     // Configuración de la asesora virtual (la lee la función con permisos de servidor)
     match /settings/{id} { allow read: if member(); allow write: if isAdmin(); }
