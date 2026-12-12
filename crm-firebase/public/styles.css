@@ -1367,3 +1367,6 @@ dialog#modal.wide-ficha .mb{display:grid;grid-template-columns:minmax(0,1fr) min
 .qr-item{padding:12px;display:grid;gap:8px}
 .qr-item .chrow .in{flex:1}
 .tl-compose[hidden]{display:none}
+
+/* Configuración: tarjetas */
+.ajustes{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px}

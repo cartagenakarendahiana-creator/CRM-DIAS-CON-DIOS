@@ -64,6 +64,7 @@ const ICONS = {
   plantillas: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 8l9 6 9-6"/>',
   equipo: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M16 14.5c3 0 6 1.5 6 4.5"/>',
   importar: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+  ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
   tareas: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/>',
   agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
@@ -275,7 +276,7 @@ const ADMIN_ONLY = new Set(["lineabase", "segmentos", "listas", "ventacruzada", 
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const dcdMode = () => S.aiLoaded ? (S.ai || {}).mode === "dcd" : (lsGet("crm-mode") || "dcd") === "dcd";
-const SALES_PAGES = new Set(["pedidos", "cotizaciones", "cartera", "carritos", "oportunidades", "reposicion", "productos", "promociones", "listas", "ventacruzada", "lineabase", "anuncios", "metricas"]);
+const SALES_PAGES = new Set(["pedidos", "cotizaciones", "cartera", "carritos", "oportunidades", "reposicion", "productos", "promociones", "listas", "ventacruzada", "lineabase", "anuncios", "metricas", "agenda"]);
 const isDcdContact = c => (c.tags || []).some(t => /dias con dios/.test(norm(t))) || /dias con dios/.test(norm((pipeOf(c) || {}).name));
 const DCD_COLOR = "#8a6a35"; // igual que en functions/canales.js
 const dcdCfg = () => (S.ai || {}).dcd || {};
@@ -448,18 +449,36 @@ function route() {
 }
 const go = (v, id) => { location.hash = v + (id ? "/" + id : ""); };
 
+// ======================= Configuración: todo en un solo lugar (arriba en el menú) =======================
+const AJUSTES = [
+  ["asesora", "Tu agente y modo", "Cómo responde el agente, el modo Días con Dios, el logo y el envío automático del plan", "asesora"],
+  ["integraciones", "Canales", "WhatsApp, Instagram, chat web y foto de perfil", "integraciones"],
+  ["conectores", "Conectar otros programas (API)", "La clave para que otros agentes o programas se conecten al CRM, y los avisos automáticos (webhooks)", "integraciones"],
+  ["automatizaciones", "Automatizaciones", "Lo que el CRM hace solo: mover de etapa, recordar, enviar mensajes", "automatizaciones"],
+  ["plantillas", "Plantillas y respuestas rápidas", "Plantillas de WhatsApp aprobadas por Meta y textos guardados para el chat", "plantillas"],
+  ["equipo", "Equipo", "Personas que usan el CRM y qué pueden ver", "equipo"],
+  ["importar", "Importar Excel", "Subir tu lista de contactos", "exportar"],
+  ["exportar", "Exportar Excel", "Descargar tus contactos", "exportar"],
+];
+function viewAjustes(el) {
+  const xs = AJUSTES.filter(([k]) => canView(k));
+  el.innerHTML = `<div class="page"><div class="page-head"><h1>Configuración</h1><span class="sub">Todo lo que se configura del CRM, en un solo lugar.</span></div>
+    <div class="ajustes">${xs.map(([k, t, d, ic]) => `<a class="itile" href="#${k}"><span class="itile-ic" style="--ic:var(--accent)">${icon(ic)}</span><span class="itile-b"><b>${esc(t)}</b><small>${esc(d)}</small></span></a>`).join("")}</div>
+    ${xs.length ? "" : '<p class="muted">Pídele a la administradora lo que necesites cambiar.</p>'}</div>`;
+}
+
 // ======================= Estructura =======================
 const navClosed = g => { try { return localStorage.getItem("crm-nav-" + g) === "1"; } catch { return false; } };
 // Páginas que viven dentro de otra sección del menú
 const NAV_ALIAS = { canales: "integraciones", conectores: "integraciones", apps: "integraciones" };
 const navOn = k => S.view === k || NAV_ALIAS[S.view] === k;
 const NAV = [
-  [null, [["hoy", "Hoy"], ["conv", "Conversaciones"], ["embudo", "Embudo"], ["tareas", "Tareas"], ["contactos", "Contactos"]]],
+  [null, [["hoy", "Hoy"], ["conv", "Conversaciones"], ["embudo", "Embudo"], ["tareas", "Tareas"], ["contactos", "Contactos"], ["ajustes", "Configuración"]]],
   ["Ventas", [["pedidos", "Pedidos"], ["cotizaciones", "Cotizaciones"], ["cartera", "Cartera"], ["carritos", "Carritos"], ["oportunidades", "Oportunidades"], ["reposicion", "Avisos de reposición"], ["agenda", "Agenda"]]],
   ["Catálogo", [["productos", "Productos"], ["promociones", "Promociones"], ["listas", "Precios mayoristas"], ["ventacruzada", "Venta cruzada"]]],
   ["Crecimiento", [["campanas", "Campañas"], ["segmentos", "Segmentos"], ["formularios", "Formularios"], ["anuncios", "Anuncios"], ["captacion", "Comentarios y web"], ["plantillas", "Plantillas"]]],
   ["Análisis", [["metricas", "Métricas"], ["calificaciones", "Calificaciones"], ["lineabase", "Línea base"]]],
-  ["Configuración", [["equipo", "Equipo"], ["integraciones", "Integraciones"], ["automatizaciones", "Automatizaciones"], ["importar", "Importar Excel"], ["exportar", "Exportar Excel"], ["asesora", "Configuración"]]],
+  ["Configuración", [["equipo", "Equipo"], ["integraciones", "Integraciones"], ["automatizaciones", "Automatizaciones"], ["importar", "Importar Excel"], ["exportar", "Exportar Excel"], ["asesora", "Tu agente y modo"]]],
 ];
 function renderShell() {
   if (!S.me) return;
@@ -501,7 +520,7 @@ function renderShell() {
   $$("[data-grp]").forEach(b => b.onclick = () => { const k = "crm-nav-" + b.dataset.grp; try { localStorage.setItem(k, navClosed(b.dataset.grp) ? "0" : "1"); } catch { } renderShell(); });
   $("#menuBtn").onclick = () => $("#side").classList.toggle("open");
   $("#gsearch").oninput = e => { S.search = e.target.value; if (S.view !== "contactos") go("contactos"); else renderShell(); };
-  const views = { hoy: viewHoy, conv: viewConv, embudo: viewEmbudo, tareas: viewTareas, contactos: viewContactos, cotizaciones: viewCotizaciones,
+  const views = { hoy: viewHoy, conv: viewConv, embudo: viewEmbudo, tareas: viewTareas, ajustes: viewAjustes, contactos: viewContactos, cotizaciones: viewCotizaciones,
     pedidos: viewPedidos, agenda: viewAgenda, reposicion: viewReposicion, metricas: viewMetricas, anuncios: viewAnuncios, captacion: viewCaptacion, carritos: viewCarritos, listas: viewListas, segmentos: viewSegmentos, calificaciones: viewCalificaciones, lineabase: viewLineaBase, ventacruzada: viewVentaCruzada, cartera: viewCartera, oportunidades: viewOportunidades, exportar: viewExportar, productos: viewProductos, plantillas: viewPlantillas, asesora: viewAsesora, canales: viewCanales, integraciones: viewIntegraciones, conectores: viewConectores, apps: viewApps, formularios: viewFormularios, automatizaciones: viewAutomatizaciones, campanas: viewCampanas, promociones: viewPromociones, equipo: viewEquipo, importar: viewImportar };
   (views[S.view] || viewHoy)($("#view"));
   hydrateMedia($("#view")); // fotos y audios de los clientes (Hoy, Conversaciones)
@@ -1017,7 +1036,7 @@ function viewIntegraciones(el) {
       { href: "#apps", id: "app-siigo", name: "Siigo", svg: APP_ICONS.siigo, color: APP_COLORS.siigo, desc: (S.apps || {}).siigo && S.apps.siigo.on ? "Facturación desde cada pedido" : "Facturación electrónica y clientes", state: (S.apps || {}).siigo && S.apps.siigo.on ? "on" : "" }]],
     ["Conectores", "Une House Chat con otras herramientas.", [
       { href: "#conectores", name: "Webhooks", icon: "integraciones", color: "#334155", desc: "Avisa a tu tienda, ERP o Google Sheets", state: "" },
-      { href: "#conectores", name: "API", icon: "integraciones", color: "#1f3a5f", desc: "Crea contactos y pedidos desde otros sistemas", state: "" },
+      { href: "#conectores", name: "API: conectar otros programas", icon: "integraciones", color: "#1f3a5f", desc: "Para que otros agentes o programas lean y creen contactos", state: "" },
       { href: "#conectores", name: "Zapier · Make · n8n", icon: "integraciones", color: "#ff4f00", desc: "Más de 5.000 apps mediante webhooks", state: "" }]],
   ];
   const total = groups.reduce((n, g) => n + g[2].length, 0), conn = groups.reduce((n, g) => n + g[2].filter(t => t.state === "on").length, 0);
@@ -1164,7 +1183,7 @@ function viewApps(el) {
 
 function viewConectores(el) {
   const adm = isAdmin(), base = location.origin + "/api/v1";
-  if (!adm) { el.innerHTML = `<div class="page">${crumb("Webhooks y API")}<div class="page-head"><h1>Webhooks y API</h1></div><p class="muted">Solo la administradora puede ver y configurar las integraciones.</p></div>`; return; }
+  if (!adm) { el.innerHTML = `<div class="page">${crumb("Conectar otros programas (API)")}<div class="page-head"><h1>Conectar otros programas (API)</h1></div><p class="muted">Solo la administradora puede ver y configurar las integraciones.</p></div>`; return; }
   const I = S.integ;
   if (!I && !S.integLoading) {
     S.integLoading = true;
@@ -1172,7 +1191,7 @@ function viewConectores(el) {
   }
   const ev = (I && I.events) || {};
   const ok = st => /^2\d\d$/.test(String(st));
-  el.innerHTML = `<div class="page">${crumb("Webhooks y API")}<div class="page-head"><div><h1>Webhooks y API</h1><span class="sub">Conecta House Chat con tu tienda, tu ERP, Zapier, Make o n8n.</span></div></div>
+  el.innerHTML = `<div class="page">${crumb("Conectar otros programas (API)")}<div class="page-head"><div><h1>Conectar otros programas (API)</h1><span class="sub">Conecta House Chat con tu tienda, tu ERP, Zapier, Make o n8n.</span></div></div>
     ${!I ? '<div class="empty">Cargando…</div>' : I.error ? `<div class="card" style="padding:14px 16px"><b>No se pudo cargar.</b><p class="muted" style="margin:6px 0 0">${esc(I.error)}. Si aún no publicas las funciones nuevas, en Cloud Shell: <code>firebase deploy --only functions</code></p></div>` : `
     <div class="chgrid">
       <section class="chcard"><div class="chcard-h">${icon("integraciones")}<div><b>Webhooks: avisar a otros sistemas</b><small>House Chat envía un POST con JSON cuando pasa algo</small></div></div>
