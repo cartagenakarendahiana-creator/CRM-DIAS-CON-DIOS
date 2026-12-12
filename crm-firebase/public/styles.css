@@ -1326,6 +1326,42 @@ h2.sec-t+.chgrid,.wapanel+h2.sec-t{margin-top:26px}
 .login-brand.dcd-word{align-items:center}
 .login-brand.dcd-word img{height:56px}
 
+/* ---- Ficha estilo Kommo: datos a la izquierda, actividad a la derecha ---- */
+dialog#modal.wide-ficha{width:min(1120px,calc(100vw - 24px));max-width:none}
+dialog#modal.wide-ficha .mb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:start}
+.ficha-l{display:grid;gap:12px;min-width:0}
+.ficha-r{display:flex;flex-direction:column;gap:10px;min-width:0;position:sticky;top:0}
+@media (max-width:860px){dialog#modal.wide-ficha .mb{grid-template-columns:1fr}.ficha-r{position:static}}
+.tl-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tl-tabs button{background:none;border:0;padding:8px 12px;font:inherit;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer}
+.tl-tabs button.on{color:var(--ink);border-bottom-color:var(--accent,#8a6a35)}
+.tl-compose{display:flex;gap:8px;flex-wrap:wrap}
+.tl-compose>.in{flex:1;min-width:180px}
+.tl{display:flex;flex-direction:column;gap:6px;max-height:58vh;overflow:auto;padding:4px 2px}
+.evline{display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;font-size:12.5px;color:var(--muted);padding:4px 8px;margin:2px auto;border-radius:10px;background:var(--soft,#f4f1ea);max-width:92%}
+.evline span{color:var(--ink)}
+.evline small{font-size:11px}
+/* ---- Tareas ---- */
+.tasks{display:flex;flex-direction:column}
+.card.tasks{padding:4px 14px}
+.task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.task input[type=checkbox]{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--accent,#8a6a35)}
+.task-b{display:flex;flex-direction:column;gap:2px;min-width:0}
+.task-b small{color:var(--muted);font-size:12px}
+.task-b .due{font-weight:600}
+.task.late .due{color:#c0392b}
+.task.today .due{color:#b7791f}
+.task.done span{text-decoration:line-through;color:var(--muted)}
+.task-new{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.task-new .full{grid-column:1/-1}
+.task-new .btn{grid-column:1/-1;justify-self:start}
+/* ---- Respuestas rápidas ---- */
+.composer{position:relative}
+.tl-compose[hidden]{display:none}
+
+/* Configuración: tarjetas */
+.ajustes{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px}
 /* ===== Tema Días con Dios (negro, dorado y marfil, como el logo) ===== */
 /* Conversaciones: el panel del chat ocupa solo la pantalla; se desplazan los mensajes, no la página */
 .chat{grid-template-rows:minmax(0,1fr);height:100%}
