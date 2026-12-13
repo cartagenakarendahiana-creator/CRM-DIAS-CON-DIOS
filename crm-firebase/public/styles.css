@@ -2020,3 +2020,4 @@ dialog#modal.wide-ficha .mb{display:grid;grid-template-columns:minmax(0,1fr) min
 
 /* Las burbujas nunca se aplastan: el texto siempre queda dentro */
 .msgs>*{flex-shrink:0}
+.chcard{min-width:0;max-width:100%;overflow-wrap:anywhere}.chcard>p code,.chcard .chrow>code{word-break:break-all}

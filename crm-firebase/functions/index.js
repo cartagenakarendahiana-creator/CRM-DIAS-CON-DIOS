@@ -727,7 +727,16 @@ async function apiSend({ contactId, text, byName, pauseAssistant }) {
   await CH.deliver({ cref, contact, text, channel: ch, msg: { by: "api", byName: byName || "Agente externo" }, extra, sendWhatsApp: waText(contact) });
   return { status: 201, channel: ch };
 }
-const INT = require("./integraciones")({ db, admin, phoneId, send: apiSend });
+// Plantilla de WhatsApp desde el MCP (sirve con la ventana cerrada)
+async function apiTemplate({ cref, contact, text, template, byName }) {
+  const to = phoneId(contact.phone);
+  if (!to) throw Object.assign(new Error("Esta persona no tiene número de WhatsApp."), { user: true });
+  const params = (template.params || []).map(p => ({ type: "text", text: String(p || "-") }));
+  await waSend(cref, { messaging_product: "whatsapp", to, type: "template", template: { name: template.name, language: { code: template.lang || "es" },
+    ...(params.length ? { components: [{ type: "body", parameters: params }] } : {}) } }, { text: text || "[Plantilla " + template.name + "]", type: "template", by: "api", byName }, {}, contact.waLine);
+}
+const MCP = require("./mcp")({ db, phoneId, send: apiSend, sendTemplate: apiTemplate });
+const INT = require("./integraciones")({ db, admin, phoneId, send: apiSend, mcp: MCP.handle });
 const AUTO_OPTS = { region: REGION, secrets: [WA_TOKEN] };
 
 exports.autoNuevoContacto = onDocumentCreated({ document: "contacts/{cid}", ...AUTO_OPTS }, async event => {
