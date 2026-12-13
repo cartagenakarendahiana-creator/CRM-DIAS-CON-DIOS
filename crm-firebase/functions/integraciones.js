@@ -14,7 +14,7 @@ const sha = s => crypto.createHash("sha256").update(String(s)).digest("hex");
 const pick = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
 const C_KEYS = ["name", "phone", "email", "company", "cargo", "city", "segment", "type", "stage", "temperature", "owner", "looking", "tags", "nextDate", "nextAction", "obs", "source"];
 
-module.exports = function integraciones({ db, admin, fetchFn = (...a) => fetch(...a), phoneId, send }) {
+module.exports = function integraciones({ db, admin, fetchFn = (...a) => fetch(...a), phoneId, send, mcp }) {
   let cache = null, cacheAt = 0;
   async function cfg(fresh) {
     if (!fresh && cache && Date.now() - cacheAt < 60000) return cache;
@@ -91,14 +91,15 @@ module.exports = function integraciones({ db, admin, fetchFn = (...a) => fetch(.
   // ---------- API entrante ----------
   async function api(req, res) {
     res.set("Access-Control-Allow-Origin", "*");
-    res.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Api-Key");
-    res.set("Access-Control-Allow-Methods", "GET,POST,PATCH,OPTIONS");
+    res.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Api-Key, Mcp-Session-Id, Mcp-Protocol-Version");
+    res.set("Access-Control-Allow-Methods", "GET,POST,PATCH,DELETE,OPTIONS");
     if (req.method === "OPTIONS") return res.sendStatus(204);
     const key = String(req.get("x-api-key") || (req.get("authorization") || "").replace(/^Bearer\s+/i, ""));
     const c = await cfg();
     if (!key || !c.apiKeyHash || sha(key) !== c.apiKeyHash) return res.status(401).json({ error: "Clave de API inválida." });
     const parts = String(req.path || "/").split("/").filter(Boolean);
     while (parts[0] === "api" || parts[0] === "v1") parts.shift();
+    if (parts[0] === "mcp" && mcp) return mcp(req, res); // servidor MCP (ver mcp.js)
     const [col, id, sub] = parts, b = req.body || {};
     const now = Date.now();
 

@@ -1243,10 +1243,23 @@ curl -X POST ${esc(base)}/orders -H "Authorization: Bearer TU_CLAVE" \
 
 # Ver el catálogo
 curl ${esc(base)}/products -H "Authorization: Bearer TU_CLAVE"</code></pre></details></section>
+      <section class="chcard"><div class="chcard-h">${icon("conectores")}<div><b>MCP: conectar un agente de IA</b><small>Claude, ChatGPT u otro agente usa tu CRM directamente: busca personas, lee y responde chats, mueve etapas y crea tareas</small></div>${I.apiKeyHint ? '<span class="pill green">Listo</span>' : '<span class="pill">Falta la clave</span>'}</div>
+        <p>Dirección del servidor MCP:</p>
+        <div class="chrow"><code style="flex:1;word-break:break-all">${esc(base)}/mcp</code><button class="btn" id="copyMcp" type="button">Copiar</button></div>
+        <p class="muted" style="font-size:12.5px">Usa la misma clave de la API de arriba (en el encabezado <code>Authorization: Bearer TU_CLAVE</code>). Solo ve lo de Días con Dios.</p>
+        <details class="apidoc"><summary>Qué puede hacer y cómo conectarlo</summary>
+<p style="margin:8px 0">Herramientas: resumen, buscar_contactos, ver_contacto, leer_conversacion, enviar_mensaje, enviar_plantilla, guardar_contacto, agregar_nota, ver_embudo, mover_etapa, listar_tareas, crear_tarea, completar_tarea, ver_productos y ver_campanas.</p>
+<pre><code># Claude Code
+claude mcp add --transport http dias-con-dios ${esc(base)}/mcp --header "Authorization: Bearer TU_CLAVE"
+
+# Otros agentes (configuración JSON)
+{ "mcpServers": { "dias-con-dios": { "type": "http", "url": "${esc(base)}/mcp",
+  "headers": { "Authorization": "Bearer TU_CLAVE" } } } }</code></pre></details></section>
     </div>
     <p class="muted" style="font-size:12.5px;margin-top:14px">Con Zapier, Make o n8n puedes unir el CRM con Shopify, WooCommerce, Google Sheets, Siigo, Alegra, Gmail y cientos de apps más: usa los webhooks para que el CRM les avise, y la API para que ellos le escriban al CRM.</p>`}
   </div>`;
   const refresh = r => { S.integ = { ...S.integ, ...r }; renderShell(); };
+  if ($("#copyMcp")) $("#copyMcp").onclick = async () => { try { await navigator.clipboard.writeText(base + "/mcp"); toast("Dirección copiada"); } catch { toast(base + "/mcp"); } };
   if ($("#hookf")) $("#hookf").onsubmit = async e => {
     e.preventDefault();
     const events = $$(".evs input:checked", el).map(i => i.value);
