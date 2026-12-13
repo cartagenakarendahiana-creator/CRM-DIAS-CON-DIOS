@@ -1225,6 +1225,13 @@ curl -X POST ${esc(base)}/contacts \
 # Buscar por celular
 curl "${esc(base)}/contacts?phone=3001112233" -H "Authorization: Bearer TU_CLAVE"
 
+# Leer la conversación (últimos 30 mensajes)
+curl "${esc(base)}/contacts/ID/messages" -H "Authorization: Bearer TU_CLAVE"
+
+# Responder a la persona (sale por su WhatsApp o Instagram; Sofía se pausa en ese chat)
+curl -X POST ${esc(base)}/contacts/ID/messages -H "Authorization: Bearer TU_CLAVE" \
+  -H "Content-Type: application/json" -d '{"text":"¡Hola! Aquí tienes tu plan","agentName":"Mi agente"}'
+
 # Agregar una nota
 curl -X POST ${esc(base)}/contacts/ID/notes -H "Authorization: Bearer TU_CLAVE" \
   -H "Content-Type: application/json" -d '{"text":"Pagó por transferencia"}'

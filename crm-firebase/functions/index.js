@@ -713,7 +713,21 @@ async function autoSend({ cref, contact, text, template, byName, campaign }) {
   await CH.deliver({ cref, contact, text, channel: ch, msg: { by: "auto", byName, ...(campaign ? { campaign } : {}) }, extra, sendWhatsApp: waText(contact) });
 }
 const AUTO = require("./automatizaciones")({ db, admin, send: autoSend, waQrOn: () => CH.waQrOn() });
-const INT = require("./integraciones")({ db, admin, phoneId });
+// Envío desde la API (otro agente o programa): mismo camino que el botón Enviar del chat
+async function apiSend({ contactId, text, byName, pauseAssistant }) {
+  const cref = db.doc("contacts/" + contactId), c = await cref.get();
+  if (!c.exists) return { status: 404, error: "No existe ese contacto." };
+  const contact = c.data();
+  const ch = contact.lastChannel || (contact.phone ? "whatsapp" : "");
+  if (!CH.CHANNELS[ch]) return { status: 409, error: "El contacto no tiene un canal para escribirle." };
+  if (!CH.windowOpen(contact, ch, ch === "whatsapp" && await CH.waQrOn())) return { status: 409, error: "ventana_cerrada: la persona no ha escrito en las últimas 24 horas; solo se le puede escribir con una plantilla aprobada." };
+  const ai = await db.doc("settings/asesora").get();
+  const pauseH = ai.exists ? Number(ai.get("pauseHours")) || 12 : 12;
+  const extra = { unread: 0, ...(pauseAssistant === false ? {} : { aiPausedUntil: Date.now() + pauseH * 3600 * 1000 }) };
+  await CH.deliver({ cref, contact, text, channel: ch, msg: { by: "api", byName: byName || "Agente externo" }, extra, sendWhatsApp: waText(contact) });
+  return { status: 201, channel: ch };
+}
+const INT = require("./integraciones")({ db, admin, phoneId, send: apiSend });
 const AUTO_OPTS = { region: REGION, secrets: [WA_TOKEN] };
 
 exports.autoNuevoContacto = onDocumentCreated({ document: "contacts/{cid}", ...AUTO_OPTS }, async event => {
@@ -732,7 +746,8 @@ exports.autoMensaje = onDocumentCreated({ document: "contacts/{cid}/messages/{mi
   const m = event.data && event.data.data();
   if (!m || m.dir !== "in") return;
   await AUTO.onInbound(event.params.cid, m);
-  await INT.emit("mensaje.recibido", { contactId: event.params.cid, text: m.text, channel: m.channel || "whatsapp", ts: m.ts });
+  const cs = await db.doc("contacts/" + event.params.cid).get(), cd = cs.data() || {};
+  await INT.emit("mensaje.recibido", { contactId: event.params.cid, name: cd.name || "", phone: cd.phone || "", text: m.text, channel: m.channel || "whatsapp", ts: m.ts });
 });
 exports.autoSinRespuesta = onSchedule({ schedule: "every 60 minutes", timeZone: "America/Bogota", ...AUTO_OPTS, timeoutSeconds: 540 }, async () => {
   console.log("auto sin respuesta", await AUTO.sweepNoReply());
@@ -855,7 +870,7 @@ exports.integrations = onCall({ region: REGION, invoker: "public" }, async req =
   try { return await INT.manage((req.data || {}).action, req.data || {}); }
   catch (e) { throw new HttpsError("failed-precondition", e.message); }
 });
-exports.api = onRequest({ region: REGION, invoker: "public" }, async (req, res) => {
+exports.api = onRequest({ region: REGION, invoker: "public", secrets: [WA_TOKEN] }, async (req, res) => {
   try { await INT.api(req, res); }
   catch (e) { console.error("api", e); res.status(500).json({ error: "Error del servidor." }); }
 });
