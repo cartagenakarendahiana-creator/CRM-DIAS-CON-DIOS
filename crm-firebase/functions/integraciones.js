@@ -14,7 +14,7 @@ const sha = s => crypto.createHash("sha256").update(String(s)).digest("hex");
 const pick = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
 const C_KEYS = ["name", "phone", "email", "company", "cargo", "city", "segment", "type", "stage", "temperature", "owner", "looking", "tags", "nextDate", "nextAction", "obs", "source"];
 
-module.exports = function integraciones({ db, admin, fetchFn = (...a) => fetch(...a), phoneId }) {
+module.exports = function integraciones({ db, admin, fetchFn = (...a) => fetch(...a), phoneId, send }) {
   let cache = null, cacheAt = 0;
   async function cfg(fresh) {
     if (!fresh && cache && Date.now() - cacheAt < 60000) return cache;
@@ -141,6 +141,21 @@ module.exports = function integraciones({ db, admin, fetchFn = (...a) => fetch(.
       await ref.collection("messages").add({ dir: "note", text: String(b.text).slice(0, 2000), ts: now, by: "api", byName: "API" });
       return res.status(201).json({ ok: true });
     }
+    if (col === "contacts" && id && sub === "messages" && req.method === "GET") {
+      const ref = db.doc("contacts/" + id);
+      if (!(await ref.get()).exists) return res.status(404).json({ error: "No existe ese contacto." });
+      const snap = await ref.collection("messages").orderBy("ts", "desc").limit(Math.min(100, Number(req.query.limit) || 30)).get();
+      const data = snap.docs.map(d => d.data()).filter(m => m.dir === "in" || m.dir === "out").reverse()
+        .map(m => ({ from: m.dir === "in" ? "persona" : (m.byName || "CRM"), dir: m.dir, text: m.text || "", type: m.type || "text", channel: m.channel || "", ts: m.ts || 0 }));
+      return res.json({ data });
+    }
+    if (col === "contacts" && id && sub === "messages" && req.method === "POST") {
+      const text = String(b.text || "").trim();
+      if (!text) return res.status(400).json({ error: "Falta text." });
+      if (!send) return res.status(501).json({ error: "El envío no está disponible." });
+      const r = await send({ contactId: id, text: text.slice(0, 4000), byName: String(b.agentName || "").slice(0, 60), pauseAssistant: b.pauseAssistant });
+      return res.status(r.status).json(r.error ? { error: r.error } : { ok: true, channel: r.channel });
+    }
     if (col === "products" && req.method === "GET") {
       const snap = await db.collection("products").get();
       return res.json({ data: snap.docs.map(d => ({ id: d.id, ...pick(d.data(), ["name", "category", "desc", "priceRetail", "priceWholesale", "minWholesale", "active"]) })).filter(p => p.active !== false) });
@@ -164,7 +179,7 @@ module.exports = function integraciones({ db, admin, fetchFn = (...a) => fetch(.
       await db.doc("contacts/" + contactId).set({ lastPurchaseAt: now, type: "Cliente", updatedAt: now, updatedBy: "API" }, { merge: true });
       return res.status(201).json({ id: oref.id, number, total });
     }
-    return res.status(404).json({ error: "Ruta no encontrada. Usa /api/v1/contacts, /api/v1/contacts/{id}/notes, /api/v1/products o /api/v1/orders." });
+    return res.status(404).json({ error: "Ruta no encontrada. Usa /api/v1/contacts, /api/v1/contacts/{id}/messages, /api/v1/contacts/{id}/notes, /api/v1/products o /api/v1/orders." });
   }
 
   return { emit, manage, api, contactOut, EVENTS };
