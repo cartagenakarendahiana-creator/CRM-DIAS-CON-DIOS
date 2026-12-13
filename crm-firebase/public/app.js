@@ -56,7 +56,7 @@ const ICONS = {
   inicio: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
   clip: '<path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/>',
   rapida: '<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',
-  respuestas: '<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',
+  respuestas: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/>',
   tienda: '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2a3 3 0 0 1-5.3 1.9A3 3 0 0 1 12 14a3 3 0 0 1-2.7-1.1A3 3 0 0 1 4 11z"/><path d="M5 13v7h14v-7"/>',
   facturacion: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   enlace: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
@@ -72,7 +72,7 @@ const ICONS = {
   plantillas: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 8l9 6 9-6"/>',
   equipo: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M16 14.5c3 0 6 1.5 6 4.5"/>',
   importar: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
-  ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  conectores: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
   tareas: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/>',
   agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
@@ -480,17 +480,17 @@ function viewAjustes(el) {
 }
 
 // ======================= Estructura =======================
-// "Ajustes" arranca cerrado (se usa poco) salvo que estés en una de sus páginas; los demás, abiertos
-const navClosed = g => { const grp = NAV.find(x => x[0] === g); if (grp && grp[1].some(([k]) => navOn(k))) return false; try { const v = localStorage.getItem("crm-nav2-" + g); return v === null ? g === "Ajustes" : v === "1"; } catch { return false; } };
+// Todos los grupos arrancan abiertos; cada quien puede cerrarlos y se recuerda
+const navClosed = g => { const grp = NAV.find(x => x[0] === g); if (grp && grp[1].some(([k]) => navOn(k))) return false; try { const v = localStorage.getItem("crm-nav2-" + g); return v === "1"; } catch { return false; } };
 // Páginas que viven dentro de otra sección del menú
-const NAV_ALIAS = { canales: "integraciones", conectores: "integraciones", apps: "integraciones", formularios: "integraciones", captacion: "integraciones", productos: "tienda", pagos: "facturacion" };
+const NAV_ALIAS = { ajustes: "asesora", canales: "integraciones", apps: "integraciones", formularios: "integraciones", captacion: "integraciones", productos: "tienda", pagos: "facturacion" };
 const navOn = k => S.view === k || NAV_ALIAS[S.view] === k;
 const NAV = [
   // Menú de Días con Dios: arriba lo del día a día; Formularios y Comentarios y web siguen existiendo pero no se muestran (no se usan)
-  [null, [["inicio", "Inicio"], ["hoy", "Hoy"], ["conv", "Conversaciones"], ["embudo", "Embudo"], ["tareas", "Tareas"], ["contactos", "Contactos"], ["agenda", "Agenda"], ["ajustes", "Configuración"]]],
+  [null, [["inicio", "Inicio"], ["hoy", "Hoy"], ["conv", "Conversaciones"], ["embudo", "Embudo"], ["tareas", "Tareas"], ["contactos", "Contactos"], ["agenda", "Agenda"]]],
   ["Comunidad", [["campanas", "Campañas"], ["segmentos", "Segmentos"], ["plantillas", "Plantillas"]]],
   ["Tienda", [["tienda", "Productos"], ["facturacion", "Facturación"]]],
-  ["Ajustes", [["respuestas", "Respuestas rápidas"], ["asesora", "Asistente virtual"], ["calificaciones", "Calidad del asistente"], ["automatizaciones", "Automatizaciones"], ["equipo", "Equipo"], ["integraciones", "Integraciones"], ["importar", "Importar Excel"], ["exportar", "Exportar Excel"]]],
+  ["Ajustes", [["asesora", "Asistente virtual"], ["respuestas", "Respuestas rápidas"], ["automatizaciones", "Automatizaciones"], ["integraciones", "Canales"], ["conectores", "Conectar programas (API)"], ["equipo", "Equipo"], ["calificaciones", "Calidad del asistente"], ["importar", "Importar Excel"], ["exportar", "Exportar Excel"]]],
 ];
 // Menú lateral compacto (solo íconos): se recuerda en este dispositivo
 const sideMini = () => { try { return localStorage.getItem("crm-side-mini") === "1" && innerWidth > 860; } catch { return false; } };
