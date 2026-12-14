@@ -2021,3 +2021,108 @@ dialog#modal.wide-ficha .mb{display:grid;grid-template-columns:minmax(0,1fr) min
 /* Las burbujas nunca se aplastan: el texto siempre queda dentro */
 .msgs>*{flex-shrink:0}
 .chcard{min-width:0;max-width:100%;overflow-wrap:anywhere}.chcard>p code,.chcard .chrow>code{word-break:break-all}
+
+/* =====================================================================
+   Diseño SERIO (dic 2026): sobrio y profesional.
+   Menú fijo negro plano, fondo piedra, tarjetas con borde fino,
+   sin degradados; el dorado queda solo como detalle.
+   ===================================================================== */
+:root[data-mode="dcd"]{
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --app:#f5f4f1;--bg:#ffffff;--soft:#faf9f7;--card:#ffffff;--ink:#17161a;--muted:#6b6862;--line:#e6e3dd;
+  --dcd-gold:#9c7b45;--dcd-gold-2:#b8975e;--dcd-gold-ink:#7d6136;
+  --wa-bg:#f3f1ed;--wa-out:#efe8dc;--chat-out:#efe8dc;--chat-bg:#f3f1ed;--wa-sel:#f1eee8;--wa-hover:#f8f7f4;
+  --wa-doodle:none;--radius:10px;
+}
+:root[data-mode="dcd"] body{font-family:var(--font);font-size:14px;letter-spacing:-.003em;font-feature-settings:"cv11","ss01";background:var(--app)}
+:root[data-mode="dcd"] .tabnum,:root[data-mode="dcd"] .in-stat > b,:root[data-mode="dcd"] .bkpi > b{font-variant-numeric:tabular-nums}
+
+/* Marco: menú pegado al borde, sin paneles flotantes */
+@media (min-width:861px){
+  :root[data-mode="dcd"] body{background:var(--app)}
+  :root[data-mode="dcd"] .app{grid-template-columns:236px 1fr;gap:0;padding:0;height:100vh;background:var(--app)}
+  :root[data-mode="dcd"] .side{border-radius:0;box-shadow:none;border-right:1px solid #1f1f22}
+  :root[data-mode="dcd"] .main,:root[data-mode="dcd"] .view{border-radius:0;background:var(--app)}
+  :root[data-mode="dcd"] .chat,:root[data-mode="dcd"] .hoy{border-radius:0;box-shadow:none;background:#fff}
+}
+
+/* Menú lateral: negro plano, selección discreta con línea dorada */
+:root[data-mode="dcd"] .side{background:#121213}
+:root[data-mode="dcd"] .nav button{border-radius:7px;padding-top:7px;padding-bottom:7px;font-size:13.5px;font-weight:500;color:#a9a9b0}
+:root[data-mode="dcd"] .nav button:hover{background:rgba(255,255,255,.05);color:#f2f2f3}
+:root[data-mode="dcd"] .nav button.on{background:rgba(255,255,255,.08)!important;color:#fff!important;font-weight:600;box-shadow:inset 2px 0 0 var(--dcd-gold-2)!important}
+:root[data-mode="dcd"] .nav button.on .ico{color:var(--dcd-gold-2)!important}
+:root[data-mode="dcd"] .nav button .count,:root[data-mode="dcd"] .nav button.on .count{background:#2a2a2e;color:#e9e9ec;font-weight:600;border-radius:6px}
+:root[data-mode="dcd"] .side-search{background:#1b1b1d;border-color:#28282c}
+:root[data-mode="dcd"] .side-user{margin:0;border-radius:0;background:transparent;border-top:1px solid #222225}
+:root[data-mode="dcd"] .side-user .avatar{background:#2a2a2e;color:#e9e9ec}
+:root[data-mode="dcd"] .side-toggle{background:transparent}
+
+/* Títulos */
+:root[data-mode="dcd"] .page-head h1,:root[data-mode="dcd"] .hoy-head h1,:root[data-mode="dcd"] .emb-head h1,:root[data-mode="dcd"] .in-head h1{font-family:var(--font)!important;font-weight:600!important;font-size:22px!important;letter-spacing:-.018em!important;color:var(--ink)}
+:root[data-mode="dcd"] .page-head .sub,:root[data-mode="dcd"] .in-head p{font-size:13px;color:var(--muted)}
+:root[data-mode="dcd"] .empty b{font-family:var(--font)}
+
+/* Tarjetas: borde fino, sin sombras grandes */
+:root[data-mode="dcd"] .card,:root[data-mode="dcd"] .bkpi,:root[data-mode="dcd"] .bsec,:root[data-mode="dcd"] .in-card,:root[data-mode="dcd"] .tile,:root[data-mode="dcd"] .itile,:root[data-mode="dcd"] .bill-cat,:root[data-mode="dcd"] .shop-card,:root[data-mode="dcd"] .kpis{border-radius:10px!important;border:1px solid var(--line)!important;box-shadow:none!important;background:#fff}
+:root[data-mode="dcd"] .t{border-radius:10px;border:1px solid var(--line)}
+:root[data-mode="dcd"] .t thead th{background:#faf9f7;color:#6b6862;font-size:11px;letter-spacing:.06em}
+
+/* Inicio */
+:root[data-mode="dcd"] .inicio{padding:22px 26px 28px;gap:16px}
+:root[data-mode="dcd"] .in-grid{gap:16px}
+:root[data-mode="dcd"] .in-card{padding:18px 20px}
+:root[data-mode="dcd"] .in-hero{background:#141415!important;border-color:#141415!important;color:#fff}
+:root[data-mode="dcd"] .in-hero small{color:#b8975e;letter-spacing:.14em;font-size:10.5px}
+:root[data-mode="dcd"] .in-hero h2{font-weight:600;font-size:24px}
+:root[data-mode="dcd"] .in-hero p{color:#a3a3aa}
+:root[data-mode="dcd"] .in-gold{background:#fff;color:#141415;border-radius:8px;padding:9px 15px;font-weight:600;font-size:13px}
+:root[data-mode="dcd"] .in-gold:hover{background:#ecebe8;filter:none}
+:root[data-mode="dcd"] .in-stat small{font-size:12px;font-weight:500;letter-spacing:.01em}
+:root[data-mode="dcd"] .in-stat > b{font-size:30px;font-weight:600}
+:root[data-mode="dcd"] .in-ct h3{font-size:13.5px;font-weight:600}
+:root[data-mode="dcd"] .in-ct .link{color:var(--dcd-gold-ink);font-weight:500}
+:root[data-mode="dcd"] .in-li,:root[data-mode="dcd"] .in-ev{border-radius:6px;border-bottom-color:#f0eee9}
+:root[data-mode="dcd"] .in-fn i{height:6px;background:#efede8}
+:root[data-mode="dcd"] .in-fn i b,:root[data-mode="dcd"] .bar-t i{background:#9c7b45!important}
+:root[data-mode="dcd"] .in-fn em{font-weight:600}
+:root[data-mode="dcd"] .in-ev i{width:3px;background:#b8975e}
+
+/* Avatares neutros (sin dorado brillante) */
+:root[data-mode="dcd"] .avatar{background:#ece8e1;color:#5c5346;font-weight:600}
+:root[data-mode="dcd"] .conv .avatar{box-shadow:none}
+
+/* Botones: principal negro con letra blanca; esquinas más rectas */
+:root[data-mode="dcd"] .btn{border-radius:7px;font-weight:500}
+:root[data-mode="dcd"] .btn.primary,:root[data-mode="dcd"] .btn.pri,:root[data-mode="dcd"] button.primary{background:#17161a;border-color:#17161a;color:#fff;box-shadow:none}
+:root[data-mode="dcd"] .btn.primary:hover,:root[data-mode="dcd"] .btn.pri:hover,:root[data-mode="dcd"] button.primary:hover{background:#2c2b30;border-color:#2c2b30}
+:root[data-mode="dcd"] .send{background:#17161a;color:#fff;box-shadow:none}
+:root[data-mode="dcd"] .kchips button,:root[data-mode="dcd"] .ch-tabs button{border-radius:7px}
+:root[data-mode="dcd"] .kchips button.on,:root[data-mode="dcd"] .ch-tabs button.on{background:#17161a!important;border-color:#17161a!important;color:#fff!important}
+:root[data-mode="dcd"] .kchips button.on span{color:#fff!important}
+:root[data-mode="dcd"] .in,:root[data-mode="dcd"] input.in,:root[data-mode="dcd"] select.in,:root[data-mode="dcd"] textarea.in{border-radius:7px}
+:root[data-mode="dcd"] .in:focus{border-color:#8f8a80;box-shadow:0 0 0 3px rgba(23,22,26,.08)}
+:root[data-mode="dcd"] .pill{border-radius:6px;font-size:12px;font-weight:500}
+:root[data-mode="dcd"] .tag{border-radius:5px}
+
+/* Embudo */
+:root[data-mode="dcd"] .col{background:#efede9!important;border-top:0!important;border-radius:10px}
+:root[data-mode="dcd"] .deal{border-radius:8px;border-color:var(--line);box-shadow:none}
+:root[data-mode="dcd"] .deal:hover{border-color:#cfcac1;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+
+/* Chat: fondo liso, burbujas sobrias */
+:root[data-mode="dcd"] .msgs{background:#f3f1ed!important;background-image:none!important}
+:root[data-mode="dcd"] .bubble{border-radius:9px;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+:root[data-mode="dcd"] .chat-top,:root[data-mode="dcd"] .composer{background:#fff}
+:root[data-mode="dcd"] .chat-list .conv.on{background:#f1eee8;box-shadow:inset 2px 0 0 #17161a}
+:root[data-mode="dcd"] .unread{background:#17161a}
+:root[data-mode="dcd"] .daychip{background:#fff;color:#6b6862;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+
+/* Barras de desplazamiento neutras */
+:root[data-mode="dcd"] *{scrollbar-color:#cfcbc4 transparent}
+:root[data-mode="dcd"] ::-webkit-scrollbar-thumb{background:#d4d0c9;background-clip:padding-box}
+:root[data-mode="dcd"] .side ::-webkit-scrollbar-thumb{background:#2e2e32;background-clip:padding-box}
+:root[data-mode="dcd"] .nav .subnav button.on{background:rgba(255,255,255,.06)!important;color:#fff!important;box-shadow:none!important}
+:root[data-mode="dcd"] .nav .subnav button.on .count{background:#2a2a2e;color:#e9e9ec}
+:root[data-mode="dcd"] .in-gold{box-shadow:none!important}
+:root[data-mode="dcd"] .avatar{background:#e6e1d8;color:#4f473c}
